@@ -898,8 +898,9 @@
     const myMark = (g.starter === S.me.id) ? 'X' : 'O';
     const res = xoWinner(g.board);
     const head = g.line.querySelector('.xo-head');
-    head.textContent = res === 'draw' ? 'تعادل' : res ? (res === myMark ? 'كسبت!' : 'خسرت') :
+    const label = res === 'draw' ? 'تعادل' : res ? (res === myMark ? 'كسبت!' : 'خسرت') :
       (g.turn === myMark ? 'دورك' : 'مستني صاحبك');
+    head.textContent = (window.T ? T(label) : label);
     g.line.querySelectorAll('.xo-cell').forEach((c, i) => {
       c.textContent = g.board[i] || '';
       c.className = 'xo-cell' + (g.board[i] ? ' ' + g.board[i].toLowerCase() : '');
