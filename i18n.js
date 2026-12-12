@@ -73,6 +73,10 @@
     'الاسم ده محجوز، جرّب غيره': 'That name is taken, pick another',
     'مش عارف أعمل الحساب': 'Cannot create the account',
 
+    'كلمة السر غلط — جرّب تاني': 'Wrong password — try again',
+    'قفلنا الدخول بعد ٥ محاولات غلط — استنى ربع ساعة وجرّب': 'Sign-in is locked after 5 wrong tries — wait 15 minutes',
+    'محاولات كتير في وقت قصير — استنى شوية': 'Too many tries in a short time — wait a moment',
+
     /* ---- buddy list ---- */
     'تسجيل': 'Sign out',
     'تعديل': 'Edit',

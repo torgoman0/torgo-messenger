@@ -163,7 +163,15 @@
       const { hash } = await pbkdf2(pass, s.salt, s.iter);
       const r = await rpc('tg_login', { p_username:user, p_hash:hash, p_status:$('#loginStatus').value,
         p_remember: !$('#rememberMe') || $('#rememberMe').checked });
-      if (!r || r.error) { err.textContent = r && r.error === 'bad_password' ? 'كلمة السر غلط' : 'مش عارف أدخّلك، جرّب تاني'; return; }
+      if (!r || r.error) {
+        const code = r && r.error;
+        err.textContent =
+          code === 'bad' ? 'كلمة السر غلط — جرّب تاني' :
+          code === 'locked' ? 'قفلنا الدخول بعد ٥ محاولات غلط — استنى ربع ساعة وجرّب' :
+          code === 'slow_down' ? 'محاولات كتير في وقت قصير — استنى شوية' :
+          'مش عارف أدخّلك، جرّب تاني';
+        return;
+      }
       startSession(r);
     } catch (ex) {
       err.textContent = 'مشكلة في الاتصال: ' + ex.message;
