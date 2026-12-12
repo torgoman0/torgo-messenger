@@ -10,7 +10,8 @@
   const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  const S = { token:null, me:null, contacts:[], byId:{}, lastId:0, seen:new Set(), wins:new Map(), timer:null, unread:{}, zTop:10 };
+  const S = { token:null, me:null, contacts:[], byId:{}, lastId:0, seen:new Set(), wins:new Map(), timer:null, unread:{}, zTop:10, quiet:false };
+  const cursorKey = () => 'torgo-cursor-' + (S.me ? S.me.id : 'x');
 
   /* ---------------- backend ---------------- */
   async function rpc(fn, params){
@@ -147,7 +148,9 @@
     $('#meAvatar').textContent = (S.me.display || '?').trim().charAt(0);
     $('#statusSel').value = S.me.status === 'invisible' ? 'invisible' : (S.me.status || 'online');
     playLogin();
-    S.lastId = 0; S.seen.clear();
+    S.lastId = Number(localStorage.getItem(cursorKey()) || 0);
+    S.quiet = S.lastId === 0;
+    S.seen.clear();
     poll(); startPolling();
   }
 
@@ -167,6 +170,8 @@
       S.byId = {}; S.contacts.forEach(c => S.byId[c.id] = c);
       renderContacts();
       (r.messages || []).forEach(handleMsg);
+      localStorage.setItem(cursorKey(), String(S.lastId));
+      S.quiet = false;
     } catch (e) { setNet(false); }
   }
 
@@ -324,6 +329,10 @@
 
     const mine = m.from === S.me.id;
     const peerId = mine ? m.to : m.from;
+    if (S.quiet) {
+      if (!mine) { S.unread[peerId] = (S.unread[peerId] || 0) + 1; renderContacts(); }
+      return;
+    }
     let w = S.wins.get(peerId);
     if (!w) {
       if (!mine) {
@@ -429,6 +438,8 @@
           $('#meAvatar').textContent = (S.me.display || '?').trim().charAt(0);
           $('#statusSel').value = S.me.status || 'online';
           $('#meDot').className = 'dot ' + dotCls(S.me.status || 'online');
+          S.lastId = Number(localStorage.getItem(cursorKey()) || 0);
+          S.quiet = S.lastId === 0;
           poll(); startPolling();
           return;
         }
