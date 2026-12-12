@@ -863,6 +863,7 @@
       const body = up.id + '|' + up.size + '|' + String(up.name || '').replace(/\|/g, ' ');
       const r = await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:kind, p_body:body });
       if (!r || r.error) { toast(r && r.error === 'slow_down' ? 'استنى شوية' : 'الرسالة مش اتبعتت'); return; }
+      rtPing(w.peer);
       quickSync();
     } catch (e) { toast('مشكلة في الاتصال'); }
   }
@@ -931,14 +932,14 @@
     g.board[i] = myMark;
     g.turn = (myMark === 'X') ? 'O' : 'X';
     paintGame(w, gid);
-    try { await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|move|' + i }); } catch (e) {}
+    try { await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|move|' + i }); rtPing(w.peer); } catch (e) {}
   }
   function startXO(w){
     const gid = String(Date.now()).slice(-9);
     const g = gameState(w, gid, S.me.id);
     g.board = Array(9).fill(''); g.turn = 'X';
     paintGame(w, gid);
-    try { rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|start|' }); } catch (e) {}
+    try { rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|start|' }); rtPing(w.peer); } catch (e) {}
   }
 
   async function send(w, kind){
