@@ -4,7 +4,8 @@
   const API   = String(CFG.supabaseUrl || '').replace(/\/+$/,'') + '/rest/v1/rpc/';
   const KEY   = CFG.anonKey || '';
   const SKEY  = 'torgo-sess-v1';
-  const POLL_MS = 2000;
+  const POLL_MS = 3000;    // fallback cadence
+  const POLL_MS_RT = 30000; // once realtime is confirmed
 
   const $ = s => document.querySelector(s);
   const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -183,9 +184,40 @@
     poll(); startPolling();
   }
 
+  let RT = { client:null, channel:null };
+  function rtConnect(){
+    const cfg = window.TORGO_CONFIG || {};
+    if (!window.supabase || !cfg.supabaseUrl || !S.me) return;
+    try {
+      if (!RT.client) RT.client = window.supabase.createClient(cfg.supabaseUrl, cfg.anonKey);
+      if (RT.channel) { try { RT.client.removeChannel(RT.channel); } catch (e) {} }
+      RT.channel = RT.client.channel('tg:' + S.me.id)
+        .on('broadcast', { event: 'ping' }, () => { poll(); })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            S.rt = true;
+            if (S.timer) { clearInterval(S.timer); S.timer = setInterval(poll, POLL_MS_RT); }
+          }
+        });
+    } catch (e) {}
+  }
+  async function rtPing(peerId){
+    const cfg = window.TORGO_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.anonKey || !peerId) return;
+    try {
+      await fetch(cfg.supabaseUrl + '/realtime/v1/api/broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
+        body: JSON.stringify({ messages: [{ topic: 'tg:' + peerId, event: 'ping', payload: { from: S.me ? S.me.id : null } }] })
+      });
+    } catch (e) {}
+  }
+
   function startPolling(){
     if (S.timer) clearInterval(S.timer);
+    S.rt = false;
     S.timer = setInterval(poll, POLL_MS);
+    rtConnect();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   }
 
@@ -426,6 +458,7 @@
     try {
       const r = await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_body:body || '', p_kind:kind });
       if (!r || r.error) { toast('الرسالة مش اتبعتت'); return; }
+      rtPing(w.peer);
       await poll();
     } catch (e) { toast('مشكلة في الاتصال'); }
   }
