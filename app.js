@@ -171,6 +171,17 @@
     }
   });
 
+  /* "ادخل مخفي" والحالة بيعبّروا عن نفس الحاجة */
+  (function(){
+    const inv = $('#loginInvisible'), lst = $('#loginStatus');
+    if (!inv || !lst) return;
+    inv.addEventListener('change', () => {
+      if (inv.checked) lst.value = 'invisible';
+      else if (lst.value === 'invisible') lst.value = 'online';
+    });
+    lst.addEventListener('change', () => { inv.checked = lst.value === 'invisible'; });
+  })();
+
   $('#regForm').addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#regErr'); err.textContent = '';
@@ -198,9 +209,27 @@
   });
 
   /* ---------------- session ---------------- */
+  /* الجلسة تتخزن في localStorage لو "تفتكرني" متعلمة، وإلا في sessionStorage
+     فتنسى أول ما التاب يقفل. */
+  function saveSession(){
+    const raw = JSON.stringify({ token:S.token, user:S.me });
+    const box = $('#rememberMe');
+    const remember = !box || box.checked;
+    try {
+      if (remember) { localStorage.setItem(SKEY, raw); sessionStorage.removeItem(SKEY); }
+      else { sessionStorage.setItem(SKEY, raw); localStorage.removeItem(SKEY); }
+    } catch (e) {}
+  }
+  function readSession(){
+    try { return JSON.parse(localStorage.getItem(SKEY) || sessionStorage.getItem(SKEY) || '{}'); } catch (e) { return {}; }
+  }
+  function dropSession(){
+    try { localStorage.removeItem(SKEY); sessionStorage.removeItem(SKEY); } catch (e) {}
+  }
+
   function startSession(r){
     S.token = r.token; S.me = r.user;
-    localStorage.setItem(SKEY, JSON.stringify({ token:r.token, user:r.user }));
+    saveSession();
     $('#loginWin').classList.add('hidden');
     $('#buddyWin').classList.remove('hidden');
     $('#meName').textContent = S.me.display;
@@ -293,7 +322,7 @@
     if (S.timer) { clearInterval(S.timer); S.timer = null; }
     if (S.token && !silent) { try { await rpc('tg_logout', { p_token:S.token }); } catch (e) {} }
     S.token = null; S.me = null; S.contacts = []; S.lastId = 0;
-    localStorage.removeItem(SKEY);
+    dropSession();
     document.title = 'TorGo Messenger';
     showLogin();
     if (silent) toast('انتهت الجلسة — ادخل تاني');
@@ -713,8 +742,7 @@
             if (!r || r.error) { toast('مش عارف أحفظ'); return false; }
             S.me.display = r.user.display; S.statusMsg = r.status_msg || '';
             $('#meName').textContent = S.me.display;
-            const saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
-            saved.user = S.me; localStorage.setItem(SKEY, JSON.stringify(saved));
+            saveSession();
             toast('اتحفظ'); poll();
           } catch (e) { toast('مشكلة في الاتصال'); return false; }
         }}]
@@ -812,10 +840,10 @@
 
   /* ---------------- boot ---------------- */
   (function boot(){
-    const saved = localStorage.getItem(SKEY);
-    if (saved) {
+    const saved = readSession();
+    if (saved && saved.token) {
       try {
-        const s = JSON.parse(saved);
+        const s = saved;
         if (s && s.token && s.user) {
           S.token = s.token; S.me = s.user;
           $('#loginWin').classList.add('hidden');
@@ -830,7 +858,7 @@
     poll(); startPolling();
           return;
         }
-      } catch (e) { localStorage.removeItem(SKEY); }
+      } catch (e) { dropSession(); }
     }
     showLogin();
     const bar = document.querySelector('#loginWin .titlebar');

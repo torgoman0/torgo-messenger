@@ -1,0 +1,297 @@
+/* ==========================================================================
+   torgo-signin.css — the sign-in window of TorGo Messenger
+   Yahoo Messenger 8.x look, measured 1:1 from ref/ym-signin.jpg (487x629).
+
+   Owner: sign-in window designer. Scope: #loginWin only, so nothing here
+   touches the buddy list or the IM window.
+
+   Load it AFTER style.css (it overrides the blue skin for this window only).
+   It needs no image files: every glyph is a CSS gradient or an inline SVG.
+   Every side/edge uses a logical property, so the same file mirrors for RTL.
+
+   Three declarations carry !important because style.css's "reference match
+   pass 1" sets .win / .titlebar with !important and would otherwise win:
+   the frame border, its radius, its shadow, and the title bar gradient.
+   ========================================================================== */
+
+#loginWin.login-win{
+  /* ---- knobs ---- */
+  --sg-scale:1;              /* shrink the whole window: 0.66 on phones */
+  --sg-body:#f8f8f0;         /* the cream body, sampled from the reference */
+  --sg-ink:#3a3a3a;
+  --sg-violet:#5b3a9e;
+  --sg-link:#2f6fa5;
+  --sg-edge:#a9a9a2;         /* field / combo border */
+  --sg-col:166px;            /* the narrow form column, reference 166px */
+
+  /* ---- frame: 487x629 border-box, rounded top corners, 1px violet edge ---- */
+  width:487px;
+  min-height:629px;
+  padding:0;
+  border:1px solid #5e4e86 !important;
+  border-radius:4px 4px 0 0 !important;
+  background:var(--sg-body);
+  box-shadow:0 10px 26px rgba(20,10,40,.45) !important;
+  /* centred without a transform, so the drag handler in app.js keeps working */
+  left:max(6px, calc(50% - 243.5px));
+  top:max(6px, calc(50% - 314.5px));
+  transform:none;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  font:11px/1.35 Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif;
+  color:var(--sg-ink);
+  zoom:var(--sg-scale);
+}
+
+/* ---------------------------------------------------------------- title bar
+   23px strip: bright violet at the top, darkening to the seam at 23px.
+   Logical order: the mark sits at the inline start, buttons at the end. */
+#loginWin .titlebar{
+  height:23px; flex:0 0 23px;
+  display:flex; flex-direction:row;
+  align-items:center; justify-content:space-between;
+  padding-block:0; padding-inline:11px 6px;
+  /* stops sampled row by row off ref/ym-signin.jpg (y=1..23) */
+  background:linear-gradient(180deg,
+    #ab92e6 0,#b79ef0 1px,#b199e6 3px,#a78fd9 5px,#9c84d2 7px,#967cd4 9px,
+    #8b70d1 11px,#8165cb 13px,#7d5bcc 15px,#7650c7 17px,#653fb8 19px,
+    #6943bd 21px,#6e48c2 23px) !important;
+  border:0; border-radius:0;
+  color:#fff; cursor:move; user-select:none;
+}
+#loginWin .tb-left{display:flex; align-items:center; gap:6px; min-width:0}
+#loginWin .logo-badge{
+  width:15px; height:15px; flex:0 0 15px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg,#ffe066,#ffcc00 60%,#e0a800);
+  border:1px solid #7d6200; border-radius:2px;
+  color:#3b2b00; font:bold 10px/1 Tahoma,Arial,sans-serif;
+  box-shadow:inset 0 1px 0 #fff6c2;
+}
+#loginWin .tb-title{
+  font:bold 14px/1 Tahoma,"Segoe UI",Arial,sans-serif;
+  letter-spacing:.5px;
+  text-shadow:1px 1px 0 #3f2a70, 0 1px 0 #3f2a70;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* three 21x21 raised buttons, the same chrome the other windows carry */
+#loginWin .tb-btns{display:flex; align-items:center; gap:3px}
+#loginWin .tb-btns i{
+  position:relative; display:block;
+  width:21px; height:21px; flex:0 0 21px;
+  border:1px solid #4b3a72; border-radius:2px;
+  background:linear-gradient(180deg,#cdb9f2 0,#b79ce4 45%,#9a7bd0 55%,#7d5cba 100%);
+  box-shadow:inset 1px 1px 0 #efe6ff, inset -1px -1px 0 #6b4fa5;
+  cursor:default;
+}
+#loginWin .tb-btns i::after{content:""; position:absolute; inset:0; margin:auto; background:#fff;
+  filter:drop-shadow(0 1px 0 rgba(58,28,104,.75))}
+#loginWin .tb-btns i.tb-min::after{width:9px; height:2px; top:auto; bottom:6px}
+#loginWin .tb-btns i.tb-max::after{width:9px; height:7px; background:none; border:1px solid #fff; border-radius:0}
+#loginWin .tb-btns i.tb-x-static::after{
+  width:9px; height:9px; background:
+    linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),
+    linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%);
+}
+
+/* ----------------------------------------------------------------- menu row
+   24px, carrying the lower half of the same gloss and a 1px white seam. */
+#loginWin .menubar{
+  height:24px; flex:0 0 24px;
+  display:flex; align-items:center; gap:14px;
+  padding-block:0; padding-inline:11px;
+  /* stops sampled row by row off ref/ym-signin.jpg (y=24..46) */
+  background:linear-gradient(180deg,
+    #724cc5 0,#7d58cd 2px,#835ed0 4px,#8d69d7 6px,#9570d9 8px,#a17bde 10px,
+    #a881e0 12px,#b28aea 14px,#ba92f3 16px,#c4a0f7 18px,#c5aae7 20px,
+    #e5d2f8 22px,#fff1ff 23px);
+  border:0; border-bottom:1px solid #fff1ff;
+  box-shadow:0 1px 0 #faf6f7;
+  color:#fff;
+  font:11px/1 Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif;
+}
+#loginWin .menubar .mi{
+  padding:2px 3px; color:#fff; border-radius:0;
+  text-shadow:0 1px 0 rgba(60,30,110,.55);
+}
+#loginWin .menubar .mi:hover{background:#4a2f8a; color:#fff}
+
+/* -------------------------------------------------------------------- body */
+#loginWin .login-body{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column;
+  background:var(--sg-body);
+  padding:0 0 22px;
+  /* the 2px lavender inner edge of the raised frame */
+  box-shadow:inset 2px 0 0 #e6dcf7, inset -2px 0 0 #e6dcf7, inset 0 -2px 0 #e6dcf7;
+}
+
+/* ------------------------------------------------------------ brand block
+   Reference: 94px of mark between 40px of empty space above and ~20px below. */
+#loginWin .logo-block{
+  margin:40px auto 0;
+  height:100px; flex:0 0 auto;
+  display:flex; flex-direction:column; align-items:center;
+  gap:2px; text-align:center;
+}
+#loginWin .logo-mark{
+  width:72px; height:72px; display:block;
+  filter:drop-shadow(0 2px 1px rgba(70,40,120,.22));
+}
+#loginWin .wordmark{
+  font:bold 14px/1 Tahoma,"Segoe UI",Arial,sans-serif;
+  color:var(--sg-violet); letter-spacing:.2px; margin:0;
+}
+#loginWin .wordmark em{
+  font-style:normal; font-weight:normal; font-size:11px;
+  color:#8a6b2e; margin-inline-start:4px;
+}
+#loginWin .tagline{font:9.5px/1.15 Tahoma,Arial,"Noto Sans Arabic",sans-serif; color:#7a7364; margin:0}
+
+/* ------------------------------------------------------------- the form
+   One narrow 166px column, labels above their field and aligned to the
+   inline start of the field, exactly as the reference keeps them. */
+#loginWin form{
+  width:var(--sg-col); margin:16px auto 0; flex:0 0 auto;
+}
+#loginWin form > label{
+  display:block; margin:0 0 4px; padding-inline-start:4px;
+  font:11px/14px Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif; color:var(--sg-ink);
+}
+#loginWin form > input[type=text],
+#loginWin form > input[type=password]{
+  display:block; width:100%; height:23px; margin:0 0 6px;
+  padding:0 4px;
+  font:12px/21px Tahoma,"Segoe UI",Arial,sans-serif; color:#111;
+  background:#fff;
+  border:1px solid var(--sg-edge);
+  border-radius:0;
+  box-shadow:inset 1px 1px 0 #e6e6de;
+  outline:none;
+}
+#loginWin form > input::placeholder{color:#9a9a92}
+#loginWin form > input:focus{
+  border-color:#7b5cb8; box-shadow:inset 0 0 0 1px #b9a6e0;
+}
+
+/* three stacked option rows, 20px pitch, 13px boxes with the blue tick */
+#loginWin .login-opts{
+  margin:16px auto 0; width:var(--sg-col);
+  display:flex; flex-direction:column; flex:0 0 auto;
+}
+#loginWin .opt{
+  display:flex; align-items:center; gap:4px;
+  height:20px; font:11px/20px Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif; color:var(--sg-ink);
+}
+#loginWin .opt > span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#loginWin .opt input[type=checkbox]{
+  appearance:none; -webkit-appearance:none;
+  width:13px; height:13px; flex:0 0 13px; margin:0;
+  background:#fff; border:1px solid #a0a09a; border-radius:0;
+  box-shadow:inset 1px 1px 0 #e8e8e2;
+  cursor:pointer; vertical-align:middle;
+}
+#loginWin .opt input[type=checkbox]:checked{
+  background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='13'><path d='M2.6 6.6 5.2 9.3 10.4 3.4' fill='none' stroke='%232f6e8c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/11px 11px no-repeat;
+}
+#loginWin .opt input[type=checkbox]:focus-visible{outline:1px dotted #4a3a70; outline-offset:1px}
+#loginWin .opt label,
+#loginWin .opt span.lbl{margin:0; display:inline; font:11px/20px Tahoma,Arial,"Noto Sans Arabic",sans-serif}
+
+/* the status combo that rides in the third row */
+#loginWin .opt .status-sel,
+#loginWin .login-lang select{
+  appearance:none; -webkit-appearance:none;
+  height:19px; flex:0 0 auto;
+  font:11px/17px Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif; color:#111;
+  background-color:#fff;
+  border:1px solid var(--sg-edge);
+  border-radius:0;
+  padding-block:0; padding-inline:4px 22px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='19'><rect width='20' height='19' fill='%23efede7'/><path d='M0 0h20v1H0z' fill='%23ffffff'/><path d='M0 0h1v19H0z' fill='%23ffffff'/><path d='M19 0h1v19h-1z' fill='%238c8c86'/><path d='M0 18h20v1H0z' fill='%238c8c86'/><path d='M0 0h1v19H0z' fill='%23a9a9a2'/><path d='M7 8h6l-3 4z' fill='%233a3a3a'/></svg>");
+  background-repeat:no-repeat;
+  background-position:0 0;             /* inline-end in RTL */
+  cursor:default;
+}
+#loginWin .opt .status-sel{min-width:78px}
+[dir=ltr] #loginWin .opt .status-sel,
+[dir=ltr] #loginWin .login-lang select{background-position:100% 0}
+
+/* the small centred raised Sign In button, 84x25 like the reference */
+#loginWin .btn.xp{
+  display:block; width:auto; min-width:84px; height:25px;
+  margin:14px auto 0; padding:0 12px;
+  font:11px/23px Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif; color:#3b2b63;
+  background:linear-gradient(180deg,
+    #fdf9ff 0,#f6eefd 40%,#ecd9fb 78%,#e2c4f9 90%,#f7e6ff 94%,#e2c4f9 100%);
+  border:1px solid #8c86a0; border-radius:2px;
+  box-shadow:0 0 0 1px #fff, inset 0 -1px 0 #d8bcf2;
+  cursor:pointer;
+}
+#loginWin .btn.xp:hover{
+  background:linear-gradient(180deg,#fff 0,#faf3ff 40%,#f0e2fe 78%,#e8d0fc 90%,#fbf0ff 94%,#e8d0fc 100%);
+  border-color:#6f5aa8;
+}
+#loginWin .btn.xp:active{
+  background:linear-gradient(180deg,#e0c8f7 0,#e9d6fa 60%,#f4e6ff 100%);
+  padding-top:1px; line-height:22px;
+}
+#loginWin .btn.xp[disabled]{color:#8a8398; border-color:#b3aec0}
+#loginWin .err{
+  margin:6px 0 0; min-height:0; text-align:center;
+  font:10px/1.3 Tahoma,Arial,"Noto Sans Arabic",sans-serif; color:#b12b1c;
+}
+#loginWin .err:empty{margin:0}
+
+/* --------------------------------------------------------- language row
+   Label above, sunken combo with the raised arrow button at the end. */
+#loginWin .login-lang{margin:24px auto 0; width:var(--sg-col); flex:0 0 auto}
+#loginWin .login-lang > label{
+  display:block; margin:0 0 4px; padding-inline-start:4px;
+  font:11px/14px Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif; color:var(--sg-ink);
+}
+#loginWin .login-lang select{
+  display:block; width:100%; height:21px; line-height:19px;
+  padding-inline:4px 22px;
+}
+
+/* --------------------------------------------------------------- footer
+   Two centred lines with the reference's gap above and below. */
+#loginWin .login-foot{
+  margin:auto 0 0; padding:0;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  border:0;
+  font:11px/14px Tahoma,"Segoe UI",Arial,"Noto Sans Arabic",sans-serif;
+}
+#loginWin .login-foot a{
+  color:var(--sg-link); text-decoration:none; cursor:pointer;
+  font:11px/14px Tahoma,Arial,"Noto Sans Arabic",sans-serif;
+}
+#loginWin .login-foot a:hover{text-decoration:underline}
+#loginWin .login-foot .secure{
+  color:#8a8574; font:10px/14px Tahoma,Arial,"Noto Sans Arabic",sans-serif;
+}
+
+/* --------------------------------------------------- register state
+   Not in the reference: same column language, a little wider so the
+   longer Arabic labels fit on one line. */
+#loginWin #regForm{width:210px}
+#loginWin #regForm > label{padding-inline-start:0}
+#loginWin #regForm .btn.xp{margin-top:14px}
+
+/* ---------------------------------------------------------------- phone
+   style.css clamps .login-win to 360px under 760px; lift that clamp so the
+   window keeps its 487px layout, then scale the whole thing on a phone
+   instead of reflowing it. */
+@media (max-width:760px){
+  #loginWin.login-win{max-width:none; width:487px}
+}
+@media (max-width:560px){
+  #loginWin.login-win{
+    --sg-scale:.66;
+    position:relative; left:auto; top:auto;
+    margin:14px auto;
+  }
+}
