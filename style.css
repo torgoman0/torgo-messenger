@@ -143,28 +143,6 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
 /* ---------- buddy window ---------- */
 .buddy-win{width:253px;height:430px;left:24px;top:40px}
 
-/* ---------- IM window ---------- */
-.im-win{width:470px;height:400px;display:flex;flex-direction:column;left:320px;top:80px}
-.im-toolbar{height:22px;display:flex;align-items:center;gap:3px;padding:0 4px;background:var(--face);
-  border-bottom:1px solid var(--line2)}
-.im-toolbar .fmt,.im-toolbar .smile{height:19px;min-width:21px;padding:0 2px;display:inline-flex;align-items:center;justify-content:center;font:11px Tahoma;
-  border:1px solid transparent;background:none;cursor:pointer;border-radius:2px}
-.im-toolbar .smile svg{width:15px;height:15px;display:block}
-.im-toolbar .fmt:hover,.im-toolbar .smile:hover{border-color:#9db4e6;background:#e8eefb}
-.im-toolbar .sep{flex:1}
-.im-transcript{flex:1;margin:3px;overflow-y:auto;background:#fff;border:1px solid #7f7f7f;
-  box-shadow:inset 1px 1px 0 #d0d0d0;padding:3px 5px;font:11px/16px Tahoma;word-wrap:break-word;overflow-wrap:anywhere}
-.im-transcript .line{margin:0 0 2px}
-.im-transcript .t{color:#7a7a7a;font:10px Tahoma}
-.im-transcript .n{font-weight:bold}
-.im-transcript .sys{color:#6b5a00;background:#ffffd6;border:1px solid #d8c98a;padding:1px 4px}
-.im-transcript .buzzline{color:#b12b1c;font-weight:bold}
-.im-transcript .emo{width:16px;height:16px;vertical-align:-4px;margin:0 1px}
-.im-compose{padding:3px;background:var(--face);display:flex;flex-direction:column;gap:3px}
-.im-input{width:100%;height:52px;resize:none;padding:3px 4px;font:11px/15px Tahoma;border:1px solid #7f7f7f;
-  box-shadow:inset 1px 1px 0 #d0d0d0;background:#fff}
-.im-actions{display:flex;gap:4px;justify-content:flex-end}
-.btn.buzz{min-width:52px;background:linear-gradient(180deg,#fff,#ffe9c8 55%,#ffd08a)}
 .shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97) 3}
 @keyframes shake{
   10%,90%{transform:translate(-2px,0)} 20%,80%{transform:translate(4px,0)}
@@ -187,10 +165,6 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
   .buddy{height:24px;line-height:24px;font-size:13px}
   .buddy .face{width:18px;height:18px}
   .grp{height:20px;font-size:12px}
-  .im-win{position:fixed;left:0 !important;top:0 !important;width:100%;height:100%;border-radius:0;z-index:500}
-  .im-transcript{font-size:13px;line-height:18px}
-  .im-transcript .emo{width:18px;height:18px}
-  .im-input{height:70px;font-size:14px;line-height:19px}
   .btn{min-height:30px;font-size:13px}
   .bigbtn span{font-size:11px}
 }
@@ -229,15 +203,6 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
 }
 
 /* --- reference-match chrome: status banner + footer line --- */
-.im-banner{
-  background:#fffbe0;border-bottom:1px solid #d8d2b0;color:#4a4222;
-  font-size:12px;padding:5px 8px;line-height:1.5;
-}
-.im-banner[hidden]{display:none;}
-.im-foot{
-  border-top:1px solid #c8c8c8;background:#f7f7f7;color:#555;
-  font-size:11px;padding:4px 8px;min-height:20px;
-}
 
 /* --- status bar connection chip: real button, no browser chrome --- */
 .statusbar .conn{
@@ -248,3 +213,6 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
 .statusbar .conn:focus-visible{outline:1px dotted #1a4fa0;outline-offset:1px;}
 .statusbar .conn-dot{width:8px;height:8px;border-radius:50%;background:#2fa84f;display:inline-block;}
 .statusbar .conn-dot.bad{background:#c62828;}
+
+/* IM module: always-on timestamps, toggled from the محادثة window's عرض menu */
+.im-win.show-times .im-transcript .t{display:inline}

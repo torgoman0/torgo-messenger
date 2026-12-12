@@ -375,34 +375,74 @@
     if (w) { focusWin(w); return; }
     const el = mk('section', 'win im-win');
     el.innerHTML = `
-      <header class="titlebar" data-drag="1">
-        <span class="tb-left"><span class="logo-badge">T</span><span class="tb-title">${esc(peer.display)} — محادثة</span>
-          <span class="peer-status">${STATUS[peer.status] || ''}</span></span>
-        <span class="tb-btns"><i class="tb-min"></i><i class="tb-max"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
-      </header>
-      <div class="menubar"><span class="mi">محادثة</span><span class="mi">تعديل</span><span class="mi">ماسنجر</span><span class="mi">مساعدة</span></div>
-      <div class="im-banner" hidden></div>
-      <div class="im-toolbar">
-        <button class="fmt" data-fmt="**" title="عريض"><b>B</b></button>
-        <button class="fmt" data-fmt="__" title="مائل"><i>I</i></button>
-        <span class="sep"></span>
-        <button class="smile" data-smile=":)" title=":)">${EMO[':)']}</button>
-        <button class="smile" data-smile=":D" title=":D">${EMO[':D']}</button>
-        <button class="smile" data-smile=";)" title=";)">${EMO[';)']}</button>
-        <button class="smile" data-smile=":(" title=":(">${EMO[':(']}</button>
-        <button class="smile" data-smile="<3" title="<3">${EMO['<3']}</button>
-        <button class="smile" data-smile=":P" title=":P">${EMO[':P']}</button>
-        <button class="smile" data-smile="8)" title="8)">${EMO['8)']}</button>
-      </div>
-      <div class="im-transcript"></div>
-      <div class="im-compose">
-        <textarea class="im-input" rows="3" placeholder="اكتب رسالتك… (Enter يبعت)"></textarea>
-        <div class="im-actions">
-          <button class="btn buzz">Buzz</button>
-          <button class="btn send">إرسال</button>
-        </div>
-      </div>
-      <div class="im-foot"></div>`;
+            <header class="titlebar" data-drag="1">
+              <span class="tb-left">
+                <span class="tb-mark"></span>
+                <span class="tb-title">${esc(peer.display)} — محادثة</span>
+                <span class="peer-status">${STATUS[peer.status] || ''}</span>
+              </span>
+              <span class="tb-btns"><i class="tb-min"></i><i class="tb-max"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
+            </header>
+      
+            <div class="menubar im-menubar">
+              <span class="mi">محادثة</span><span class="mi">تعديل</span><span class="mi">عرض</span><span class="mi">إجراءات</span><span class="mi">مساعدة</span>
+              <span class="im-search"><input type="text" placeholder="ابحث في الويب" tabindex="-1"></span>
+            </div>
+      
+            <div class="im-callbar">
+              <span class="call-group">
+                <button type="button" class="call-pill" title="اتصال"><span class="orb"></span><span>اتصال</span></button>
+                <button type="button" class="call-caret" title="خيارات الاتصال"></button>
+              </span>
+              <button type="button" class="im-tool"><span class="ti ti-plug"></span><span class="tl">إضافات</span></button>
+              <button type="button" class="im-tool"><span class="ti ti-cam"></span><span class="tl">ويب كام</span></button>
+              <button type="button" class="im-tool"><span class="ti ti-dice"></span><span class="tl">ألعاب</span></button>
+              <button type="button" class="im-tool"><span class="ti ti-file"></span><span class="tl">إرسال ملف</span></button>
+              <button type="button" class="im-tool"><span class="ti ti-photos"></span><span class="tl">صور</span></button>
+              <button type="button" class="im-more" title="أدوات تانية"></button>
+            </div>
+      
+            <div class="im-presence">
+              <span class="pres-face"></span>
+              <span class="pres-name">${esc(peer.display)}</span>
+              <span class="pres-acts">
+                <button type="button" class="pres-btn pres-add">إضافة</button>
+                <button type="button" class="pres-btn pres-ignore">تجاهل</button>
+                <button type="button" class="pres-card" title="بياناته"></button>
+              </span>
+            </div>
+      
+            <div class="im-transcript">
+              <div class="im-banner" hidden></div>
+            </div>
+      
+            <div class="im-bottom">
+              <div class="im-emo">
+                <button type="button" class="smile" data-smile=":)" title=":)">${EMO[':)']}</button>
+                <button type="button" class="smile" data-smile=":D" title=":D">${EMO[':D']}</button>
+                <button type="button" class="smile" data-smile=";)" title=";)">${EMO[';)']}</button>
+                <button type="button" class="smile" data-smile="<3" title="<3">${EMO['<3']}</button>
+                <button type="button" class="smile" data-smile="8)" title="8)">${EMO['8)']}</button>
+                <button type="button" class="fmt" data-fmt="**" title="عريض">B</button>
+                <button type="button" class="fmt" data-fmt="__" title="مائل">I</button>
+                <button type="button" class="imv" title="IMVironment">IMVironment</button>
+                <button type="button" class="im-block" title="حجب المستخدم"></button>
+              </div>
+              <div class="im-compose">
+                <textarea class="im-input" rows="3" placeholder="اكتب رسالتك… (Enter يبعت)"></textarea>
+                <div class="im-actions">
+                  <button type="button" class="btn send">إرسال</button>
+                  <button type="button" class="btn buzz">Buzz</button>
+                </div>
+              </div>
+              <div class="im-rail">
+                <div class="im-rail-top"><span class="im-rail-txt">تغيير<br>صورة العرض</span></div>
+                <div class="im-rail-caret"></div>
+              </div>
+            </div>
+      
+            <div class="im-foot"><span class="im-foot-txt"></span><span class="grip"></span></div>
+      `;
     $('#imLayer').appendChild(el);
 
     const idx = S.wins.size;
@@ -426,6 +466,45 @@
     w.input.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(w, 'msg'); }
     });
+    /* ---- controls of the IM module ---- */
+    const soon = (sel, msg) => el.querySelectorAll(sel).forEach(b => {
+      b.title = msg || 'لسه مش متاح — جاي قريب';
+      b.addEventListener('click', () => toast(b.title));
+    });
+    soon('.im-callbar .call-pill, .im-callbar .call-caret, .im-callbar .im-tool, .im-callbar .im-more, .imv, .im-block, .im-rail-top, .im-rail-caret',
+         'لسه مش متاح في النسخة الويب — جاي قريب');
+    const addB = el.querySelector('.pres-add'), ignB = el.querySelector('.pres-ignore');
+    if (addB) { addB.title = 'ده صاحبك بالفعل'; addB.addEventListener('click', () => toast('ده صاحبك بالفعل — مش محتاج تضيفه')); }
+    if (ignB) { ignB.title = 'مش محتاج تتجاهله'; ignB.addEventListener('click', () => toast('انتوا أصحاب — مش محتاج تتجاهله')); }
+    const card = el.querySelector('.pres-card');
+    if (card) card.addEventListener('click', () => {
+      const p = S.byId[w.peer] || {};
+      dialog({
+        title: 'بيانات ' + (p.display || ''),
+        html: '<p class="dlg-p"><b>' + esc(p.display || '') + '</b></p>' +
+              '<p class="dlg-p">اسم المستخدم: ' + esc(p.username || '—') + '</p>' +
+              '<p class="dlg-p">حالته دلوقتي: ' + esc(STATUS[p.status] || 'أوفلاين') + '</p>' +
+              (p.status_msg ? '<p class="dlg-p">رسالته: ' + esc(p.status_msg) + '</p>' : ''),
+        buttons: [{ label:'إغلاق' }]
+      });
+    });
+    const sIn = el.querySelector('.im-search input');
+    if (sIn) {
+      sIn.readOnly = true;
+      sIn.title = 'البحث في الويب لسه مش متاح';
+      sIn.addEventListener('click', () => toast('البحث في الويب لسه مش متاح'));
+    }
+    el.querySelectorAll('.im-menubar .mi').forEach(mi => {
+      const t = mi.textContent.trim();
+      if (t === 'محادثة') mi.addEventListener('click', () => w.input.focus());
+      else if (t === 'عرض') mi.addEventListener('click', () => {
+        el.classList.toggle('show-times');
+        toast(el.classList.contains('show-times') ? 'الوقت ظاهر جنب كل رسالة' : 'الوقت بيظهر لما تقف على الرسالة');
+      });
+      else if (t === 'مساعدة') mi.addEventListener('click', () => { if (A.help) A.help(); });
+      else mi.addEventListener('click', () => toast('«' + t + '» لسه مش متاح في النسخة الويب'));
+    });
+
     makeDraggable(el, el.querySelector('.titlebar'));
     focusWin(w);
     loadHistory(w);
@@ -445,7 +524,9 @@
     const d = new Date(when);
     const date = d.toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
     const time = d.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
-    w.foot.textContent = 'آخر رسالة في المحادثة: ' + date + ' الساعة ' + time;
+    let txt = w.foot.querySelector('.im-foot-txt');
+    if (!txt) { txt = mk('span', 'im-foot-txt'); w.foot.insertBefore(txt, w.foot.firstChild); }
+    txt.textContent = 'آخر رسالة في المحادثة: ' + date + ' الساعة ' + time;
   }
 
   function focusWin(w){
