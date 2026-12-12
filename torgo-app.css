@@ -39,3 +39,11 @@
 .win .rz-sw{bottom:0; inset-inline-start:0; width:11px; height:11px; cursor:nesw-resize}
 body.tg-resizing, body.tg-resizing *{user-select:none !important}
 @media (max-width:760px){ .win .rz{display:none} }
+
+/* ---------- display pictures and media messages ---------- */
+.buddy .face.av{width:16px; height:16px; object-fit:cover; border:1px solid #8b8b84; border-radius:1px; vertical-align:-3px}
+.im-win .pres-face{background-repeat:no-repeat}
+.im-win .im-media{display:block; max-width:92%; max-height:190px; margin:3px 0; border:1px solid #b9bab4; background:#fff}
+.im-win .im-file{display:inline-block; margin:2px 0; color:#0000c0; text-decoration:underline}
+.im-win .im-file:hover{color:#8b0000}
+#meAvatar{background-repeat:no-repeat; background-size:cover; background-position:center}

@@ -146,6 +146,21 @@
     'الرسالة مش اتبعتت': 'The message was not sent',
     'النص رجع في الخانة': 'Your text is back in the box',
 
+    'ابعت صورة': 'Send a photo',
+    'ابعت ملف': 'Send a file',
+    'غيّر صورة العرض': 'Change your display picture',
+    'صورة العرض اتغيرت': 'Your display picture changed',
+    'خيارات صورة العرض': 'Display picture options',
+    'اختار صورة من المربع اللي جنبها': 'Pick a picture from the box beside it',
+    'الحد الأقصى ٣ ميجا': 'The limit is 3 MB',
+    'النوع ده مش مسموح': 'That file type is not allowed',
+    'مش عارف أرفع الملف': 'Could not upload the file',
+    'بعّد شوية وكمان جرّب': 'Too many uploads, try again later',
+    'الملف فاضي': 'The file is empty',
+    'الملف مش موجود': 'The file is gone',
+    '(الملف مش موجود)': '(the file is gone)',
+    'استنى شوية': 'Slow down a moment',
+
     /* ---- friend requests ---- */
     'ده اسمك انت': 'That is your own name',
     'انتوا أصحاب بالفعل': 'You are already friends',

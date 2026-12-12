@@ -1,7 +1,7 @@
 -- Live Supabase schema for TorGo Messenger.
--- Dumped from the deployed database 2026-12-12T15:18:39.
--- Client API (anon EXECUTE): tg_friend_accept, tg_friend_decline, tg_friend_remove, tg_friend_request, tg_history, tg_login, tg_logout, tg_poll, tg_profile, tg_register, tg_salt, tg_send, tg_set_profile, tg_set_status, tg_since
--- Helpers (owner only): tg_me, tg_new_session, tg_pick_color, tg_rate_hit, tg_user_json
+-- Dumped from the deployed database 2026-12-12T16:09:26.
+-- Client API (anon EXECUTE): tg_friend_accept, tg_friend_decline, tg_friend_remove, tg_friend_request, tg_history, tg_logout, tg_poll, tg_profile, tg_register, tg_salt, tg_send, tg_set_profile, tg_set_status, tg_since
+-- Helpers (owner only): tg_hash, tg_login, tg_me, tg_new_session, tg_pick_color, tg_rate_hit, tg_user_json
 
 -- ---------- tables ----------
 
@@ -29,6 +29,7 @@
 --   user_id          uuid                         NOT NULL
 --   created_at       timestamp with time zone     NOT NULL DEFAULT now()
 --   last_seen        timestamp with time zone     NOT NULL DEFAULT now()
+--   expires_at       timestamp with time zone     NOT NULL DEFAULT (now() + '30 days'::interval)
 
 -- tg_users
 --   id               uuid                         NOT NULL DEFAULT gen_random_uuid()
@@ -42,6 +43,7 @@
 --   last_seen        timestamp with time zone     NOT NULL DEFAULT now()
 --   created_at       timestamp with time zone     NOT NULL DEFAULT now()
 --   status_msg       text                         NOT NULL DEFAULT ''::text
+--   rt_key           text                         NOT NULL DEFAULT encode(gen_random_bytes(12), 'hex'::text)
 
 -- ---------- functions ----------
 
@@ -102,7 +104,10 @@ begin
   uname := lower(trim(coalesce(p_username,'')));
   if not tg_rate_hit('freq:' || me::text, 10, 3600) then return json_build_object('error','slow_down'); end if;
   select * into target from tg_users where username = uname;
-  if target.id is null then return json_build_object('error','no_user'); end if;
+  if target.id is null then
+    -- نفس الرد كأن الطلب اتبعت، عشان محدش يعرف مين عنده حساب ومين لأ
+    return json_build_object('ok', true, 'to', left(trim(coalesce(p_username,'')),24));
+  end if;
   if target.id = me then return json_build_object('error','self'); end if;
   if exists (select 1 from tg_friends where status='accepted' and ((from_id=me and to_id=target.id) or (from_id=target.id and to_id=me))) then
     return json_build_object('error','already');
@@ -120,6 +125,13 @@ begin
   return json_build_object('ok', true, 'to', target.display_name);
 end $function$;
 
+-- ===== tg_hash =====
+CREATE OR REPLACE FUNCTION public.tg_hash(p_token text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select encode(sha256(convert_to(coalesce(p_token,''),'UTF8')),'hex') $function$;
+
 -- ===== tg_history =====
 CREATE OR REPLACE FUNCTION public.tg_history(p_token text, p_with uuid, p_limit integer DEFAULT 60)
  RETURNS json
@@ -129,7 +141,7 @@ CREATE OR REPLACE FUNCTION public.tg_history(p_token text, p_with uuid, p_limit 
 AS $function$
 declare me uuid;
 begin
-  select user_id into me from tg_sessions where token = p_token;
+  select user_id into me from tg_sessions where token = tg_hash(p_token);
   if me is null then return json_build_object('error','auth'); end if;
   return json_build_object('messages', (
     select coalesce(json_agg(x), '[]'::json) from (
@@ -143,7 +155,7 @@ begin
 end $function$;
 
 -- ===== tg_login =====
-CREATE OR REPLACE FUNCTION public.tg_login(p_username text, p_hash text, p_status text DEFAULT 'online'::text)
+CREATE OR REPLACE FUNCTION public.tg_login(p_username text, p_hash text, p_status text DEFAULT 'online'::text, p_remember boolean DEFAULT true)
  RETURNS json
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -170,7 +182,7 @@ begin
   else
     update tg_users set last_seen = now() where id = u.id returning * into u;
   end if;
-  t := tg_new_session(u.id);
+  t := tg_new_session(u.id, case when coalesce(p_remember,true) then interval '30 days' else interval '12 hours' end);
   return json_build_object('token', t, 'user', tg_user_json(u));
 end $function$;
 
@@ -183,8 +195,8 @@ CREATE OR REPLACE FUNCTION public.tg_logout(p_token text)
 AS $function$
 declare me uuid;
 begin
-  select user_id into me from tg_sessions where token = p_token;
-  delete from tg_sessions where token = p_token;
+  select user_id into me from tg_sessions where token = tg_hash(p_token);
+  delete from tg_sessions where token = tg_hash(p_token);
   if me is not null then update tg_users set last_seen = now() - interval '10 minutes' where id = me; end if;
   return json_build_object('ok', true);
 end $function$;
@@ -196,11 +208,11 @@ CREATE OR REPLACE FUNCTION public.tg_me(p_token text)
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  select user_id from tg_sessions where token = p_token;
+  select user_id from tg_sessions where token = tg_hash(p_token) and expires_at > now();
 $function$;
 
 -- ===== tg_new_session =====
-CREATE OR REPLACE FUNCTION public.tg_new_session(p_user uuid)
+CREATE OR REPLACE FUNCTION public.tg_new_session(p_user uuid, p_ttl interval DEFAULT '30 days'::interval)
  RETURNS text
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -209,7 +221,8 @@ AS $function$
 declare t text;
 begin
   t := encode(gen_random_bytes(24),'hex');
-  insert into tg_sessions(token, user_id) values (t, p_user);
+  insert into tg_sessions(token, user_id, expires_at) values (tg_hash(t), p_user, now() + p_ttl);
+  delete from tg_sessions where expires_at < now() - interval '7 days';
   return t;
 end $function$;
 
@@ -233,7 +246,7 @@ declare me uuid; u public.tg_users;
 begin
   me := tg_me(p_token);
   if me is null then return json_build_object('error','auth'); end if;
-  update tg_sessions set last_seen = now() where token = p_token;
+  update tg_sessions set last_seen = now() where token = tg_hash(p_token);
   update tg_users set last_seen = now() where id = me returning * into u;
   return json_build_object(
     'me', tg_user_json(u),
@@ -245,7 +258,7 @@ begin
         'status', case when c.status = 'invisible' then 'offline'
                        when c.last_seen < now() - interval '75 seconds' then 'offline'
                        else c.status end,
-        'last_seen', c.last_seen
+        'last_seen', c.last_seen, 'rt', c.rt_key
       ) order by c.display_name), '[]'::json)
       from tg_users c
       where c.id <> me and exists (
@@ -355,7 +368,7 @@ CREATE OR REPLACE FUNCTION public.tg_send(p_token text, p_to uuid, p_body text D
 AS $function$
 declare me uuid; mid bigint;
 begin
-  select user_id into me from tg_sessions where token = p_token;
+  select user_id into me from tg_sessions where token = tg_hash(p_token);
   if me is null then return json_build_object('error','auth'); end if;
   if p_kind not in ('msg','buzz') then p_kind := 'msg'; end if;
   if p_kind = 'msg' and length(trim(coalesce(p_body,''))) = 0 then return json_build_object('error','empty'); end if;
@@ -398,7 +411,7 @@ CREATE OR REPLACE FUNCTION public.tg_set_status(p_token text, p_status text)
 AS $function$
 declare me uuid;
 begin
-  select user_id into me from tg_sessions where token = p_token;
+  select user_id into me from tg_sessions where token = tg_hash(p_token);
   if me is null then return json_build_object('error','auth'); end if;
   if p_status not in ('online','busy','away','invisible') then return json_build_object('error','bad_status'); end if;
   update tg_users set status = p_status, last_seen = now() where id = me;
@@ -414,7 +427,7 @@ CREATE OR REPLACE FUNCTION public.tg_since(p_token text, p_after bigint)
 AS $function$
 declare v_uid uuid; v_rows jsonb;
 begin
-  select user_id into v_uid from tg_sessions where token = p_token;
+  select user_id into v_uid from tg_sessions where token = tg_hash(p_token);
   if v_uid is null then return jsonb_build_object('error','auth'); end if;
   select coalesce(jsonb_agg(t order by t.id), '[]'::jsonb) into v_rows from (
     select m.id, m.from_id as "from", m.to_id as "to", m.body, m.kind, m.created_at
@@ -432,5 +445,5 @@ CREATE OR REPLACE FUNCTION public.tg_user_json(u tg_users)
  IMMUTABLE
 AS $function$
   select json_build_object('id',u.id,'username',u.username,'display',u.display_name,
-                           'status',u.status,'color',u.color);
+                           'status',u.status,'color',u.color,'rt',u.rt_key);
 $function$;

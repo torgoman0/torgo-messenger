@@ -216,6 +216,81 @@
     }
   });
 
+  /* ---------------- media: display pictures, photos, files ---------------- */
+  const AV = {};      /* user id -> data url */
+  const MEDIA = {};   /* media id -> data url */
+  const AVATAR_MAX = 3 * 1024 * 1024;
+
+  function fmtSize(n){
+    if (!n) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function dataUrl(mime, b64){ return 'data:' + (mime || 'application/octet-stream') + ';base64,' + b64; }
+
+  async function fetchMedia(id){
+    if (MEDIA[id]) return MEDIA[id];
+    try {
+      const r = await rpc('tg_media_get', { p_token:S.token, p_id:id });
+      if (!r || r.error) return null;
+      MEDIA[id] = dataUrl(r.mime, r.data);
+      return MEDIA[id];
+    } catch (e) { return null; }
+  }
+
+  async function loadAvatar(u){
+    if (!u || !u.avatar || AV[u.id]) return;
+    AV[u.id] = 'pending';
+    const url = await fetchMedia(u.avatar);
+    AV[u.id] = url || '';
+    if (url) renderContacts();
+  }
+  function avatarOf(u){ return (u && AV[u.id]) || ''; }
+
+  function faceHtml(c){
+    const av = avatarOf(c);
+    if (av) return '<img class="face av" src="' + av + '" alt="">';
+    return FACE[c.status] || FACE.offline;
+  }
+
+  function fileToBase64(f){
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => { const s = String(fr.result || ''); res(s.slice(s.indexOf(',') + 1)); };
+      fr.onerror = rej;
+      fr.readAsDataURL(f);
+    });
+  }
+  function pickFile(accept, cb){
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    if (accept) inp.accept = accept;
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      inp.remove();
+      if (f) cb(f);
+    });
+    inp.click();
+  }
+  const UP_ERR = {
+    bad_type:'النوع ده مش مسموح',
+    too_big:'الحد الأقصى ٣ ميجا',
+    slow_down:'بعّد شوية وكمان جرّب',
+    auth:'الجلسة انتهت — ادخل تاني',
+    empty:'الملف فاضي'
+  };
+  async function uploadFile(f){
+    if (!f) return null;
+    if (f.size > AVATAR_MAX) { toast('الحد الأقصى ٣ ميجا'); return null; }
+    const b64 = await fileToBase64(f);
+    const r = await rpc('tg_upload', { p_token:S.token, p_mime:f.type || 'application/octet-stream', p_name:f.name || '', p_data:b64 });
+    if (!r || r.error) { toast(UP_ERR[r && r.error] || 'مش عارف أرفع الملف'); return null; }
+    return { id:r.id, mime:r.mime, size:r.size, name:f.name || '', b64:b64 };
+  }
+
   /* ---------------- session ---------------- */
   /* الجلسة تتخزن في localStorage لو "تفتكرني" متعلمة، وإلا في sessionStorage
      فتنسى أول ما التاب يقفل. */
@@ -361,7 +436,7 @@
       list.forEach(c => {
         const n = S.unread[c.id] || 0;
         rows.push(`<div class="buddy ${c.status === 'offline' ? 'off' : ''} ${n ? 'unread' : ''}" data-id="${c.id}" title="${esc(c.display)} — ${STATUS[c.status] || ''}">
-          ${FACE[c.status] || FACE.offline}
+          ${faceHtml(c)}
           <span class="nm">${esc(c.display)}${c.status === 'offline' ? '' : ' <small>' + (STATUS[c.status] || '') + '</small>'}</span>
           ${n ? `<span class="badge">${n}</span>` : ''}
         </div>`);
@@ -373,7 +448,9 @@
     if (focusedPeer) { const sel = box.querySelector('.buddy[data-id="' + focusedPeer + '"]'); if (sel) sel.classList.add('sel'); }
     box.querySelectorAll('.buddy').forEach(el => el.addEventListener('click', () => openWin(el.dataset.id)));
     const oc = $('#onlineCount'); if (oc) oc.textContent = '\u2066' + on.length + '\u2069 متاح';
-    S.wins.forEach(w => { const c = S.byId[w.peer]; if (c) updateWinHeader(w, c); });
+    S.wins.forEach(w => { const c = S.byId[w.peer]; if (c) updateWinHeader(w, c); paintAvatar(w); });
+    S.contacts.forEach(c => { if (c.avatar && !AV[c.id]) loadAvatar(c); });
+    if (S.me && S.me.avatar && !AV[S.me.id]) loadAvatar(S.me);
   }
 
   /* ---------------- IM windows ---------------- */
@@ -481,8 +558,43 @@
       b.title = msg || 'لسه مش متاح — جاي قريب';
       b.addEventListener('click', () => toast(b.title));
     });
-    soon('.im-callbar .call-pill, .im-callbar .call-caret, .im-callbar .im-tool, .im-callbar .im-more, .imv, .im-block, .im-rail-top, .im-rail-caret',
+    soon('.im-callbar .call-pill, .im-callbar .call-caret, .im-callbar .im-more, .imv, .im-block',
          'لسه مش متاح في النسخة الويب — جاي قريب');
+    const toolBy = cls => { const i = el.querySelector('.im-tool .' + cls); return i ? i.closest('button') : null; };
+    const photosBtn = toolBy('ti-photos'), fileBtn = toolBy('ti-file');
+    const plugBtn = toolBy('ti-plug'), camBtn = toolBy('ti-cam'), gamesBtn = toolBy('ti-dice');
+    [plugBtn, camBtn, gamesBtn].forEach(b => { if (b) { b.title = 'لسه مش متاح — جاي قريب'; b.addEventListener('click', () => toast(b.title)); } });
+    if (photosBtn) {
+      photosBtn.title = 'ابعت صورة';
+      photosBtn.addEventListener('click', () => pickFile('image/*', async f => {
+        const up = await uploadFile(f); if (up) sendMedia(w, 'img', up);
+      }));
+    }
+    if (fileBtn) {
+      fileBtn.title = 'ابعت ملف';
+      fileBtn.addEventListener('click', () => pickFile(null, async f => {
+        const up = await uploadFile(f); if (up) sendMedia(w, 'file', up);
+      }));
+    }
+    const railTop = el.querySelector('.im-rail-top');
+    if (railTop) {
+      railTop.title = 'غيّر صورة العرض';
+      railTop.style.cursor = 'pointer';
+      railTop.addEventListener('click', () => pickFile('image/*', async f => {
+        const up = await uploadFile(f); if (!up) return;
+        const r = await rpc('tg_set_avatar', { p_token:S.token, p_id:up.id });
+        if (!r || r.error) { toast('مش عارف أحفظ الصورة'); return; }
+        S.me.avatar = r.avatar;
+        AV[S.me.id] = dataUrl(up.mime, up.b64);
+        const me = $('#meAvatar'); if (me) { me.style.backgroundImage = 'url("' + AV[S.me.id] + '")'; me.style.backgroundSize = 'cover'; }
+        paintAvatar(w);
+        toast('صورة العرض اتغيرت');
+        poll();
+      }));
+    }
+    const railCaret = el.querySelector('.im-rail-caret');
+    if (railCaret) { railCaret.title = 'خيارات صورة العرض'; railCaret.addEventListener('click', () => toast('اختار صورة من المربع اللي جنبها')); }
+    paintAvatar(w);
     const addB = el.querySelector('.pres-add'), ignB = el.querySelector('.pres-ignore');
     if (addB) { addB.title = 'ده صاحبك بالفعل'; addB.addEventListener('click', () => toast('ده صاحبك بالفعل — مش محتاج تضيفه')); }
     if (ignB) { ignB.title = 'مش محتاج تتجاهله'; ignB.addEventListener('click', () => toast('انتوا أصحاب — مش محتاج تتجاهله')); }
@@ -573,6 +685,15 @@
     w.el.remove(); S.wins.delete(peerId);
     document.querySelectorAll('.buddy.sel').forEach(b => b.classList.remove('sel'));
   }
+  function paintAvatar(w){
+    const c = S.byId[w.peer]; const av = avatarOf(c);
+    if (!av) return;
+    const pf = w.el.querySelector('.pres-face');
+    if (pf) { pf.style.backgroundImage = 'url("' + av + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
+    const tm = w.el.querySelector('.tb-mark');
+    if (tm) { tm.style.backgroundImage = 'url("' + av + '")'; tm.style.backgroundSize = 'cover'; }
+  }
+
   function updateWinHeader(w, c){
     const t = w.el.querySelector('.tb-title'); if (t) t.textContent = c.display + ' — ' + (window.T ? T('محادثة') : 'محادثة');
     const s = w.el.querySelector('.peer-status'); if (s) s.textContent = STATUS[c.status] || '';
@@ -624,7 +745,32 @@
     }
     appendMsg(w, m, false);
     if (!mine) {
-      if (m.kind === 'buzz') { w.el.classList.remove('shake'); void w.el.offsetWidth; w.el.classList.add('shake'); playBuzz(); }
+      if (m.kind === 'img' || m.kind === 'file') {
+      const bits = String(m.body || '').split('|');
+      const id = bits[0], size = Number(bits[1] || 0), nm = bits.slice(2).join('|');
+      const d = mk('div', 'line');
+      d.innerHTML = `<span class="n" style="color:${color}">${esc(who)}:</span> <span class="media-wait">…</span>`;
+      w.trans.appendChild(d);
+      const slot = d.querySelector('.media-wait');
+      fetchMedia(id).then(url => {
+        if (!slot) return;
+        if (!url) { slot.textContent = '(الملف مش موجود)'; return; }
+        if (m.kind === 'img') {
+          const im = document.createElement('img');
+          im.className = 'im-media'; im.src = url; im.alt = nm || '';
+          im.addEventListener('load', () => { w.trans.scrollTop = w.trans.scrollHeight; });
+          slot.replaceWith(im);
+        } else {
+          const a = document.createElement('a');
+          a.className = 'im-file'; a.href = url; a.download = nm || 'file';
+          a.textContent = '📎 ' + (nm || 'file') + ' (' + fmtSize(size) + ')';
+          slot.replaceWith(a);
+        }
+      });
+      renderFoot(w, m.at);
+      return;
+    }
+    if (m.kind === 'buzz') { w.el.classList.remove('shake'); void w.el.offsetWidth; w.el.classList.add('shake'); playBuzz(); }
       else { playMsg(); }
       const active = document.activeElement === w.input || document.hasFocus();
       if (!active) { S.unread[peerId] = (S.unread[peerId] || 0) + 1; renderContacts(); }
@@ -663,6 +809,15 @@
   function addSys(w, text){
     const d = mk('div', 'line sys', esc(text));
     w.trans.appendChild(d);
+  }
+
+  async function sendMedia(w, kind, up){
+    try {
+      const body = up.id + '|' + up.size + '|' + String(up.name || '').replace(/\|/g, ' ');
+      const r = await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:kind, p_body:body });
+      if (!r || r.error) { toast(r && r.error === 'slow_down' ? 'استنى شوية' : 'الرسالة مش اتبعتت'); return; }
+      quickSync();
+    } catch (e) { toast('مشكلة في الاتصال'); }
   }
 
   async function send(w, kind){
