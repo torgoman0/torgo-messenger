@@ -450,7 +450,23 @@
     if (focusedPeer) { const sel = box.querySelector('.buddy[data-id="' + focusedPeer + '"]'); if (sel) sel.classList.add('sel'); }
     box.querySelectorAll('.buddy').forEach(el => el.addEventListener('click', () => openWin(el.dataset.id)));
     const oc = $('#onlineCount'); if (oc) oc.textContent = '\u2066' + on.length + '\u2069 متاح';
-    S.wins.forEach(w => { const c = S.byId[w.peer]; if (c) updateWinHeader(w, c); paintAvatar(w); });
+    S.wins.forEach(w => {
+      const c = S.byId[w.peer];
+      if (c) updateWinHeader(w, c);
+      paintAvatar(w);
+      const av = c && AV[c.id];
+      if (av) {
+        const pf = w.el.querySelector('.pres-face');
+        if (pf) { pf.style.backgroundImage = 'url("' + av + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
+        const tm = w.el.querySelector('.tb-mark');
+        if (tm) { tm.style.backgroundImage = 'url("' + av + '")'; tm.style.backgroundSize = 'cover'; }
+      }
+      const mine = S.me && AV[S.me.id];
+      if (mine) {
+        const rail = w.el.querySelector('.im-rail');
+        if (rail) { rail.style.backgroundImage = 'url("' + mine + '")'; rail.style.backgroundSize = 'cover'; rail.style.backgroundPosition = 'center'; }
+      }
+    });
     S.contacts.forEach(c => { if (c.avatar && !AV[c.id]) loadAvatar(c); });
     if (S.me && S.me.avatar && !AV[S.me.id]) loadAvatar(S.me);
   }
