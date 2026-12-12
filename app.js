@@ -387,7 +387,7 @@
             <header class="titlebar" data-drag="1">
               <span class="tb-left">
                 <span class="tb-mark"></span>
-                <span class="tb-title">${esc(peer.display)} — محادثة</span>
+                <span class="tb-title">${esc(peer.display)} — ${(window.T ? T('محادثة') : 'محادثة')}</span>
                 <span class="peer-status">${STATUS[peer.status] || ''}</span>
               </span>
               <span class="tb-btns"><i class="tb-min"></i><i class="tb-max"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
@@ -573,7 +573,7 @@
     document.querySelectorAll('.buddy.sel').forEach(b => b.classList.remove('sel'));
   }
   function updateWinHeader(w, c){
-    const t = w.el.querySelector('.tb-title'); if (t) t.textContent = c.display + ' — محادثة';
+    const t = w.el.querySelector('.tb-title'); if (t) t.textContent = c.display + ' — ' + (window.T ? T('محادثة') : 'محادثة');
     const s = w.el.querySelector('.peer-status'); if (s) s.textContent = STATUS[c.status] || '';
   }
 

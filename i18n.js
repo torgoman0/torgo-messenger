@@ -100,6 +100,11 @@
     'الحالة مش اتغيرت': 'The status did not change',
 
     /* ---- IM window ---- */
+    'تغيير': 'Change',
+    'صورة العرض': 'display image',
+    'الإيموشنز': 'Emoticons',
+    'آخر رسالة وصلت': 'Last message received on',
+    'الساعة': 'at',
     'محادثة': 'Conversation',
     'إجراءات': 'Actions',
     'ابحث في الويب': 'Search the web',
