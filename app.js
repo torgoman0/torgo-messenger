@@ -190,10 +190,12 @@
     if (!window.supabase || !cfg.supabaseUrl || !S.me) return;
     try {
       if (!RT.client) RT.client = window.supabase.createClient(cfg.supabaseUrl, cfg.anonKey);
+      window.__rt = RT;
       if (RT.channel) { try { RT.client.removeChannel(RT.channel); } catch (e) {} }
       RT.channel = RT.client.channel('tg:' + S.me.id)
         .on('broadcast', { event: 'ping' }, () => { poll(); })
         .subscribe((status) => {
+          window.__rtStatus = status;
           if (status === 'SUBSCRIBED') {
             S.rt = true;
             if (S.timer) { clearInterval(S.timer); S.timer = setInterval(poll, POLL_MS_RT); }
