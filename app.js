@@ -338,7 +338,12 @@
       window.__rt = RT;
       if (RT.channel) { try { RT.client.removeChannel(RT.channel); } catch (e) {} }
       RT.channel = RT.client.channel('tg:' + (S.me.rt || S.me.id))
-        .on('broadcast', { event: 'ping' }, () => { quickSync(); poll(); })
+        .on('broadcast', { event: 'ping' }, (msg) => {
+          const pl = (msg && msg.payload) || {};
+          if (pl.g) applyRemoteGame(pl.from, pl.g);
+          quickSync();
+          poll();
+        })
         .subscribe((status) => {
           window.__rtStatus = status;
           if (status === 'SUBSCRIBED') {
@@ -356,16 +361,18 @@
       localStorage.setItem(cursorKey(), String(S.cursor));
     } catch (e) {}
   }
-  async function rtPing(peerId){
+  async function rtPing(peerId, game){
     const cfg = window.TORGO_CONFIG || {};
     if (!cfg.supabaseUrl || !cfg.anonKey || !peerId) return;
     try {
       const peer = S.byId[peerId];
       const topic = 'tg:' + ((peer && peer.rt) || peerId);
+      const payload = { from: S.me ? S.me.id : null };
+      if (game) payload.g = game;   /* gid|move|cell — عشان اللعبة تتحرك على طول */
       await fetch(cfg.supabaseUrl + '/realtime/v1/api/broadcast', {
         method: 'POST',
         headers: { 'Content-Type':'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
-        body: JSON.stringify({ messages: [{ topic: topic, event: 'ping', payload: { from: S.me ? S.me.id : null } }] })
+        body: JSON.stringify({ messages: [{ topic: topic, event: 'ping', payload: payload }] })
       });
     } catch (e) {}
   }
@@ -908,6 +915,22 @@
     });
     w.trans.scrollTop = w.trans.scrollHeight;
   }
+  function applyRemoteGame(fromId, spec){
+    if (!fromId) return;
+    const w = S.wins.get(fromId);
+    if (!w) return;
+    const p = String(spec || '').split('|');
+    const gid = p[0], act = p[1], cell = Number(p[2]);
+    if (!gid) return;
+    const g = gameState(w, gid, fromId);
+    if (act === 'start') { g.board = Array(9).fill(''); g.turn = 'X'; g.starter = fromId; }
+    else if (act === 'move' && !xoWinner(g.board) && g.board[cell] === '') {
+      const mark = (fromId === g.starter) ? 'X' : 'O';
+      g.board[cell] = mark;
+      g.turn = (mark === 'X') ? 'O' : 'X';
+    }
+    paintGame(w, gid);
+  }
   function applyGameMsg(w, m){
     const p = String(m.body || '').split('|');
     if (p[0] !== 'xo') return;
@@ -932,14 +955,14 @@
     g.board[i] = myMark;
     g.turn = (myMark === 'X') ? 'O' : 'X';
     paintGame(w, gid);
-    try { await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|move|' + i }); rtPing(w.peer); } catch (e) {}
+    try { await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|move|' + i }); rtPing(w.peer, gid + '|move|' + i); } catch (e) {}
   }
   function startXO(w){
     const gid = String(Date.now()).slice(-9);
     const g = gameState(w, gid, S.me.id);
     g.board = Array(9).fill(''); g.turn = 'X';
     paintGame(w, gid);
-    try { rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|start|' }); rtPing(w.peer); } catch (e) {}
+    try { rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|start|' }); rtPing(w.peer, gid + '|start|'); } catch (e) {}
   }
 
   async function send(w, kind){
