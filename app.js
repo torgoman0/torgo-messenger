@@ -1145,7 +1145,8 @@
           try {
             const r = await rpc('tg_friend_request', { p_token:S.token, p_username:v });
             if (r && r.error) { toast(REQ_ERR[r.error] || 'مش عارف أبعت الطلب'); return false; }
-            toast('الطلب اتبعت لـ ' + (r && r.to ? r.to.display : v) + ' — مستني موافقته');
+            const toName = (r && r.to) ? (typeof r.to === 'string' ? r.to : (r.to.display || v)) : v;
+            toast('الطلب اتبعت لـ ' + toName + ' — مستني موافقته');
             poll();
           } catch (e) { toast('مشكلة في الاتصال'); return false; }
         }}],
