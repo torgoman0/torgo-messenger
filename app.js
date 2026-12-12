@@ -304,7 +304,11 @@
       if (!list.length) {
         addSys(w, 'لسه مفيش كلام بينكم — ابدأ انت');
       } else {
-        list.forEach(m => appendMsg(w, m, true));
+        list.forEach(m => {
+          S.seen.add(m.id);
+          if (m.id > S.lastId) S.lastId = m.id;
+          appendMsg(w, m, true);
+        });
       }
       w.trans.scrollTop = w.trans.scrollHeight;
     } catch (e) { /* ignore */ }
@@ -349,7 +353,7 @@
     const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
     if (m.kind === 'buzz') {
       const d = mk('div', 'line');
-      d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="buzzline">📢 ${esc(who)} بعتلك Buzz!</span>`;
+      d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="buzzline">📢 ${mine ? 'أنت بعتّ Buzz!' : esc(who) + ' بعتلك Buzz!'}</span>`;
       w.trans.appendChild(d);
       return;
     }
