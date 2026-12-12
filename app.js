@@ -464,7 +464,7 @@
   function appendMsg(w, m, quiet){
     const mine = m.from === S.me.id;
     const who = mine ? 'أنا' : (S.byId[m.from] ? S.byId[m.from].display : 'صاحبك');
-    const color = mine ? '#0000c0' : '#3a3a3a';
+    const color = mine ? '#0000c0' : '#8b0000';
     const t = new Date(m.at);
     const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
     if (m.kind === 'buzz') {
@@ -481,7 +481,8 @@
       .replace(/__([^_]+)__/g, '<i>$1</i>')
       .replace(/\n/g, '<br>');
     const d = mk('div', 'line');
-    d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="n" style="color:${color}">${esc(who)}:</span> ${body}`;
+    d.title = hh + ':' + mm;
+    d.innerHTML = `<span class="n" style="color:${color}">${esc(who)}:</span> ${body}`;
     w.trans.appendChild(d);
     renderFoot(w, m.at);
   }
