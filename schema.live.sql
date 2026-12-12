@@ -1,6 +1,7 @@
 -- Live Supabase schema for TorGo Messenger.
--- Dumped from the deployed database 2026-12-12T14:05:31. This is the source of truth; schema.sql is older.
--- RLS policies: 0 (tables are reachable only through the tg_* functions).
+-- Dumped from the deployed database 2026-12-12T15:18:39.
+-- Client API (anon EXECUTE): tg_friend_accept, tg_friend_decline, tg_friend_remove, tg_friend_request, tg_history, tg_login, tg_logout, tg_poll, tg_profile, tg_register, tg_salt, tg_send, tg_set_profile, tg_set_status, tg_since
+-- Helpers (owner only): tg_me, tg_new_session, tg_pick_color, tg_rate_hit, tg_user_json
 
 -- ---------- tables ----------
 
@@ -17,6 +18,11 @@
 --   body             text                         NOT NULL DEFAULT ''::text
 --   kind             text                         NOT NULL DEFAULT 'msg'::text
 --   created_at       timestamp with time zone     NOT NULL DEFAULT now()
+
+-- tg_rate
+--   k                text                         NOT NULL
+--   window_start     timestamp with time zone     NOT NULL DEFAULT now()
+--   n                integer                      NOT NULL DEFAULT 0
 
 -- tg_sessions
 --   token            text                         NOT NULL
@@ -90,10 +96,12 @@ CREATE OR REPLACE FUNCTION public.tg_friend_request(p_token text, p_username tex
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare me uuid; target public.tg_users;
+declare me uuid; target public.tg_users; uname text; recent integer;
 begin
   me := tg_me(p_token); if me is null then return json_build_object('error','auth'); end if;
-  select * into target from tg_users where username = lower(trim(p_username));
+  uname := lower(trim(coalesce(p_username,'')));
+  if not tg_rate_hit('freq:' || me::text, 10, 3600) then return json_build_object('error','slow_down'); end if;
+  select * into target from tg_users where username = uname;
   if target.id is null then return json_build_object('error','no_user'); end if;
   if target.id = me then return json_build_object('error','self'); end if;
   if exists (select 1 from tg_friends where status='accepted' and ((from_id=me and to_id=target.id) or (from_id=target.id and to_id=me))) then
@@ -105,8 +113,11 @@ begin
   if exists (select 1 from tg_friends where status='pending' and from_id=target.id and to_id=me) then
     return json_build_object('error','they_asked');
   end if;
+  select count(*) into recent from tg_friends
+    where from_id = me and created_at > now() - interval '24 hours';
+  if recent >= 20 then return json_build_object('error','slow_down'); end if;
   insert into tg_friends(from_id, to_id, status) values (me, target.id, 'pending');
-  return json_build_object('ok', true, 'to', tg_user_json(target));
+  return json_build_object('ok', true, 'to', target.display_name);
 end $function$;
 
 -- ===== tg_history =====
@@ -138,12 +149,23 @@ CREATE OR REPLACE FUNCTION public.tg_login(p_username text, p_hash text, p_statu
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare u public.tg_users; t text;
+declare u public.tg_users; t text; uname text; fails integer;
 begin
-  select * into u from tg_users where username = lower(trim(p_username));
-  if u.id is null then return json_build_object('error','no_user'); end if;
-  if u.pw_hash <> p_hash then return json_build_object('error','bad_password'); end if;
-  if p_status in ('online','busy','away','invisible') and p_status <> 'invisible' then
+  uname := lower(trim(coalesce(p_username,'')));
+  if p_hash is null or p_hash !~ '^[0-9a-f]{64}$' then return json_build_object('error','bad'); end if;
+  if not tg_rate_hit('login:' || uname, 30, 600) then return json_build_object('error','slow_down'); end if;
+
+  select coalesce(sum(n),0) into fails from tg_rate
+    where k like 'fail:' || uname || ':%' and window_start > now() - interval '15 minutes';
+  if fails >= 5 then return json_build_object('error','locked'); end if;
+
+  select * into u from tg_users where username = uname;
+  if u.id is null or u.pw_hash is distinct from p_hash then
+    perform tg_rate_hit('fail:' || uname || ':' || to_char(now(),'YYYYMMDDHH24MI'), 1, 900);
+    return json_build_object('error','bad');
+  end if;
+
+  if p_status in ('online','busy','away') then
     update tg_users set status = p_status, last_seen = now() where id = u.id returning * into u;
   else
     update tg_users set last_seen = now() where id = u.id returning * into u;
@@ -265,6 +287,23 @@ begin
     'pending_out', (select count(*) from tg_friends where status='pending' and from_id=me));
 end $function$;
 
+-- ===== tg_rate_hit =====
+CREATE OR REPLACE FUNCTION public.tg_rate_hit(p_key text, p_limit integer, p_window integer)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare r public.tg_rate;
+begin
+  insert into tg_rate(k, window_start, n) values (p_key, now(), 1)
+  on conflict (k) do update set
+    n = case when tg_rate.window_start < now() - make_interval(secs => p_window) then 1 else tg_rate.n + 1 end,
+    window_start = case when tg_rate.window_start < now() - make_interval(secs => p_window) then now() else tg_rate.window_start end
+  returning * into r;
+  return r.n <= p_limit;
+end $function$;
+
 -- ===== tg_register =====
 CREATE OR REPLACE FUNCTION public.tg_register(p_username text, p_display text, p_hash text, p_salt text, p_iter integer)
  RETURNS json
@@ -272,17 +311,19 @@ CREATE OR REPLACE FUNCTION public.tg_register(p_username text, p_display text, p
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare u public.tg_users; t text;
+declare u public.tg_users; uname text;
 begin
-  p_username := lower(trim(p_username));
-  if p_username !~ '^[a-z0-9_]{3,20}$' then return json_build_object('error','bad_username'); end if;
-  if length(trim(coalesce(p_display,''))) < 1 then return json_build_object('error','bad_display'); end if;
-  if exists (select 1 from tg_users where username = p_username) then return json_build_object('error','taken'); end if;
+  uname := lower(trim(coalesce(p_username,'')));
+  if uname !~ '^[a-z0-9_.]{3,20}$' then return json_build_object('error','bad_username'); end if;
+  if p_hash is null or p_hash !~ '^[0-9a-f]{64}$' then return json_build_object('error','bad'); end if;
+  if p_salt is null or p_salt !~ '^[0-9a-f]{32}$' then return json_build_object('error','bad'); end if;
+  if p_iter is null or p_iter < 100000 or p_iter > 2000000 then return json_build_object('error','bad'); end if;
+  if not tg_rate_hit('register:' || uname, 5, 3600) then return json_build_object('error','slow_down'); end if;
+  if exists (select 1 from tg_users where username = uname) then return json_build_object('error','taken'); end if;
   insert into tg_users(username, display_name, pw_hash, pw_salt, pw_iter, status, color, last_seen)
-    values (p_username, left(trim(p_display),24), p_hash, p_salt, coalesce(p_iter,150000), 'online', tg_pick_color(p_username), now())
+    values (uname, left(trim(coalesce(p_display, uname)),24), p_hash, p_salt, p_iter, 'online', tg_pick_color(uname), now())
     returning * into u;
-  t := tg_new_session(u.id);
-  return json_build_object('token', t, 'user', tg_user_json(u));
+  return json_build_object('token', tg_new_session(u.id), 'user', tg_user_json(u));
 end $function$;
 
 -- ===== tg_salt =====
@@ -290,13 +331,19 @@ CREATE OR REPLACE FUNCTION public.tg_salt(p_username text)
  RETURNS json
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'extensions'
 AS $function$
-declare u public.tg_users;
+declare u public.tg_users; fake text;
 begin
+  if not tg_rate_hit('salt:' || coalesce(lower(trim(p_username)),'-'), 60, 3600) then
+    return json_build_object('error','slow_down');
+  end if;
   select * into u from tg_users where username = lower(trim(p_username));
-  if u.id is null then return json_build_object('error','no_user'); end if;
-  return json_build_object('salt', u.pw_salt, 'iter', u.pw_iter);
+  if u.id is not null then
+    return json_build_object('salt', u.pw_salt, 'iter', u.pw_iter);
+  end if;
+  fake := encode(digest('tg-fake:' || coalesce(lower(trim(p_username)),'-'), 'sha256'), 'hex');
+  return json_build_object('salt', substr(fake, 1, 32), 'iter', 150000);
 end $function$;
 
 -- ===== tg_send =====
@@ -313,11 +360,12 @@ begin
   if p_kind not in ('msg','buzz') then p_kind := 'msg'; end if;
   if p_kind = 'msg' and length(trim(coalesce(p_body,''))) = 0 then return json_build_object('error','empty'); end if;
   if not exists (
-    select 1 from tg_friends f
-    where f.status = 'accepted'
-      and ((f.from_id = me and f.to_id = p_to) or (f.from_id = p_to and f.to_id = me))
-  ) then
-    return json_build_object('error','not_friends');
+    select 1 from tg_friends f where f.status='accepted'
+      and ((f.from_id=me and f.to_id=p_to) or (f.from_id=p_to and f.to_id=me))
+  ) then return json_build_object('error','not_friends'); end if;
+  if not tg_rate_hit('send:' || me::text, 60, 60) then return json_build_object('error','slow_down'); end if;
+  if p_kind = 'buzz' and not tg_rate_hit('buzz:' || me::text || ':' || p_to::text, 3, 60) then
+    return json_build_object('error','slow_down');
   end if;
   insert into tg_messages(from_id, to_id, body, kind)
     values (me, p_to, left(coalesce(p_body,''), 2000), p_kind)
