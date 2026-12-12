@@ -274,11 +274,13 @@
         <button class="fmt" data-fmt="**" title="عريض"><b>B</b></button>
         <button class="fmt" data-fmt="__" title="مائل"><i>I</i></button>
         <span class="sep"></span>
-        <button class="smile" data-smile=":)">:)</button>
-        <button class="smile" data-smile=":D">:D</button>
-        <button class="smile" data-smile=";)">;)</button>
-        <button class="smile" data-smile="&lt;3">♥</button>
-        <button class="smile" data-smile=":(">:(</button>
+        <button class="smile" data-smile=":)" title=":)">${EMO[':)']}</button>
+        <button class="smile" data-smile=":D" title=":D">${EMO[':D']}</button>
+        <button class="smile" data-smile=";)" title=";)">${EMO[';)']}</button>
+        <button class="smile" data-smile=":(" title=":(">${EMO[':(']}</button>
+        <button class="smile" data-smile="<3" title="<3">${EMO['<3']}</button>
+        <button class="smile" data-smile=":P" title=":P">${EMO[':P']}</button>
+        <button class="smile" data-smile="8)" title="8)">${EMO['8)']}</button>
       </div>
       <div class="im-transcript"></div>
       <div class="im-compose">
