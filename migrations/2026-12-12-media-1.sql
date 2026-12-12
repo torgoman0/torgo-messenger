@@ -165,3 +165,7 @@ grant execute on function public.tg_upload(text,text,text,text) to anon;
 grant execute on function public.tg_media_get(text,uuid) to anon;
 grant execute on function public.tg_set_avatar(text,uuid) to anon;
 grant execute on function public.tg_clear_avatar(text) to anon;
+
+-- messages may now be pictures and files
+alter table public.tg_messages drop constraint if exists tg_messages_kind_check;
+alter table public.tg_messages add constraint tg_messages_kind_check check (kind in ('msg','buzz','img','file'));
