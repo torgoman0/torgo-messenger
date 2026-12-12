@@ -183,6 +183,13 @@
     lst.addEventListener('change', () => { inv.checked = lst.value === 'invisible'; });
   })();
 
+  (function(){
+    const sel = $('#loginLang');
+    if (!sel) return;
+    sel.value = window.TG ? TG.lang() : 'ar';
+    sel.addEventListener('change', () => { if (window.TG) TG.setLang(sel.value); });
+  })();
+
   $('#regForm').addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#regErr'); err.textContent = '';
@@ -351,7 +358,6 @@
     const rows = [];
     const group = (title, list) => {
       rows.push(`<div class="grp">${tri}<span>${title}</span><span class="cnt">(${list.length})</span></div>`);
-      if (!list.length) rows.push('<div class="empty">مفيش حد هنا لسه</div>');
       list.forEach(c => {
         const n = S.unread[c.id] || 0;
         rows.push(`<div class="buddy ${c.status === 'offline' ? 'off' : ''} ${n ? 'unread' : ''}" data-id="${c.id}" title="${esc(c.display)} — ${STATUS[c.status] || ''}">
@@ -430,6 +436,7 @@
                 <button type="button" class="fmt" data-fmt="__" title="مائل">I</button>
                 <button type="button" class="imv" title="IMVironment">IMVironment</button>
                 <button type="button" class="im-block" title="حجب المستخدم"></button>
+                <button type="button" class="im-smilepick" title="الإيموشنز"></button>
               </div>
               <div class="im-compose">
                 <textarea class="im-input" rows="3" placeholder="اكتب رسالتك… (Enter يبعت)"></textarea>
@@ -491,6 +498,24 @@
         buttons: [{ label:'إغلاق' }]
       });
     });
+    const pick = el.querySelector('.im-smilepick');
+    if (pick) pick.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const open = el.querySelector('.im-smilepop');
+      if (open) { open.remove(); return; }
+      const pop = mk('div', 'im-smilepop');
+      Object.keys(EMO).forEach(k => {
+        const b = mk('button', 'smile');
+        b.title = k; b.innerHTML = EMO[k];
+        b.addEventListener('click', () => { insertAtCursor(w.input, k); pop.remove(); });
+        pop.appendChild(b);
+      });
+      el.appendChild(pop);
+      const er = el.getBoundingClientRect(), pr = pick.getBoundingClientRect();
+      pop.style.top = Math.max(4, pr.top - er.top - pop.offsetHeight - 4) + 'px';
+      pop.style.left = Math.max(4, Math.min(pr.left - er.left - 40, er.width - pop.offsetWidth - 4)) + 'px';
+    });
+
     const sIn = el.querySelector('.im-search input');
     if (sIn) {
       sIn.readOnly = true;
@@ -529,7 +554,11 @@
     const time = d.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
     let txt = w.foot.querySelector('.im-foot-txt');
     if (!txt) { txt = mk('span', 'im-foot-txt'); w.foot.insertBefore(txt, w.foot.firstChild); }
-    txt.textContent = 'آخر رسالة في المحادثة: ' + date + ' الساعة ' + time;
+    const en = window.TG && TG.lang() === 'en';
+    const dstr = d.toLocaleDateString(en ? 'en-GB' : 'ar-EG', { day:'2-digit', month:'2-digit', year:'numeric' });
+    const tstr = d.toLocaleTimeString(en ? 'en-US' : 'ar-EG', { hour:'2-digit', minute:'2-digit' });
+    txt.textContent = en ? ('Last message received on ' + dstr + ' at ' + tstr)
+                         : ('آخر رسالة وصلت ' + dstr + ' الساعة ' + tstr);
   }
 
   function focusWin(w){
@@ -852,6 +881,23 @@
             '</table>',
           buttons:[{label:'إغلاق'}, {label:'تعديل', primary:true, onClick:()=>{ setTimeout(A.edit, 10); }}]
         });
+      });
+    },
+
+    settings(){
+      const cur = window.TG ? TG.lang() : 'ar';
+      dialog({
+        title:'إعدادات',
+        html:'<p class="dlg-p">اللغة / Language:</p>' +
+             '<select id="setLang" class="status-sel" style="height:22px">' +
+             '<option value="ar"' + (cur === 'ar' ? ' selected' : '') + '>العربية</option>' +
+             '<option value="en"' + (cur === 'en' ? ' selected' : '') + '>English (U.S.)</option>' +
+             '</select>',
+        buttons:[{label:'إغلاق'}],
+        onOpen(el){
+          const sel = el.querySelector('#setLang');
+          if (sel) sel.addEventListener('change', () => { if (window.TG) TG.setLang(sel.value); });
+        }
       });
     },
 
