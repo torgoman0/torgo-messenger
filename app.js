@@ -35,6 +35,34 @@
     return { hash: hex(new Uint8Array(bits)), salt: hex(salt), iter: iter || 150000 };
   }
 
+
+  const FACE = {
+    online:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.5" r="1.1" fill="#2b2b2b"/><circle cx="10.4" cy="6.5" r="1.1" fill="#2b2b2b"/><path d="M4.9 9.6c1.5 2 4.7 2 6.2 0" stroke="#2b2b2b" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
+    busy:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#e0453a" stroke="#7a1a12"/><circle cx="5.6" cy="6.3" r="1.1" fill="#2b2b2b"/><circle cx="10.4" cy="6.3" r="1.1" fill="#2b2b2b"/><path d="M5 10.6h6" stroke="#2b2b2b" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    away:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="8" cy="8" r="4.4" fill="#fff" stroke="#2b2b2b" stroke-width="1"/><path d="M8 5.6V8l2 1.4" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    invisible:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#c9c6bb" stroke="#6b6b6b"/><circle cx="5.6" cy="6.5" r="1.1" fill="#4a4a4a"/><circle cx="10.4" cy="6.5" r="1.1" fill="#4a4a4a"/><path d="M4.9 9.8c1.5 1.4 4.7 1.4 6.2 0" stroke="#4a4a4a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
+    offline:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#d8d5cb" stroke="#8a8a8a"/><circle cx="5.6" cy="6.5" r="1.1" fill="#7a7a7a"/><circle cx="10.4" cy="6.5" r="1.1" fill="#7a7a7a"/><path d="M5.4 10.2h5.2" stroke="#7a7a7a" stroke-width="1.3" stroke-linecap="round"/></svg>'
+  };
+  const EMO = {
+    ':)':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 9.5c1.5 2.1 4.7 2.1 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    ':D':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.2" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.2" r="1" fill="#2b2b2b"/><path d="M4.6 9c1.6 3 5.2 3 6.8 0z" fill="#7a2b00"/></svg>',
+    ';)':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><path d="M4.6 6.4h2" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 9.5c1.5 2.1 4.7 2.1 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    ':(':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 11c1.5-2 4.7-2 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    ":'(":'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 11.2c1.5-2 4.7-2 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M5.4 7.6c0 1.6-.5 2.6-1 2.6s-1-1-1-2.6z" fill="#4fa8e0"/></svg>',
+    ':P':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.8 9.2h6.4" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/><path d="M7.2 9.6h3.2v3h-3.2z" fill="#e8768a"/></svg>',
+    '8)':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><path d="M3.2 6h9.6v3.2H3.2z" fill="#2b2b2b"/><path d="M4.6 9.8c1.6 1.6 5.2 1.6 6.8 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    '<3':'<svg class="emo" viewBox="0 0 16 16"><path d="M8 13.4S2.2 9.6 2.2 5.9A3 3 0 0 1 8 4.6a3 3 0 0 1 5.8 1.3c0 3.7-5.8 7.5-5.8 7.5z" fill="#e23b2e" stroke="#8a1a12"/></svg>',
+    ':|':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M5.2 10h5.6" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    ':o':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.2" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.2" r="1" fill="#2b2b2b"/><ellipse cx="8" cy="10.4" rx="1.7" ry="2.1" fill="#7a2b00"/></svg>'
+  };
+  function emo(text){
+    let out = text;
+    Object.keys(EMO).forEach(function(k){
+      out = out.split(k).join(EMO[k]);
+    });
+    return out;
+  }
+
   /* ---------------- sounds (synthesised, no files) ---------------- */
   let AC = null;
   function audio(){
@@ -53,12 +81,13 @@
     o.connect(g); g.connect(ac.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
-  const playMsg   = () => { tone(880, 0, 0.08, 'sine', 0.16); tone(1174.7, 0.075, 0.11, 'sine', 0.14); };
+  const playMsg   = () => { tone(1318.5, 0, 0.09, 'sine', 0.13); tone(1760, 0.07, 0.17, 'sine', 0.12); };
   const playLogin = () => { tone(523.3, 0, 0.11); tone(659.3, 0.1, 0.11); tone(784, 0.2, 0.16); };
   function playBuzz(){
     const ac = audio(); if (!ac) return;
-    for (let i=0;i<5;i++) tone(88, i*0.12, 0.1, 'sawtooth', 0.22);
-    if (navigator.vibrate) navigator.vibrate([120,60,120,60,160]);
+    for (let i=0;i<16;i++) tone(92, i*0.042, 0.03, 'square', 0.17);
+    for (let i=0;i<8;i++) tone(184, i*0.084, 0.05, 'sawtooth', 0.07);
+    if (navigator.vibrate) navigator.vibrate([180,60,180]);
   }
 
   /* ---------------- ui helpers ---------------- */
@@ -206,24 +235,24 @@
     const box = $('#buddyList');
     const on = S.contacts.filter(c => c.status !== 'offline');
     const off = S.contacts.filter(c => c.status === 'offline');
+    const tri = '<svg class="tri" viewBox="0 0 9 9"><path d="M0 1h9L4.5 7z" fill="#000"/></svg>';
     const rows = [];
     const group = (title, list) => {
-      rows.push(`<div class="grp"><span>${title}</span><span>${list.length}</span></div>`);
+      rows.push(`<div class="grp">${tri}<span>${title}</span><span class="cnt">(${list.length})</span></div>`);
       if (!list.length) rows.push('<div class="empty">مفيش حد هنا لسه</div>');
       list.forEach(c => {
         const n = S.unread[c.id] || 0;
-        rows.push(`<div class="buddy ${c.status === 'offline' ? 'off' : ''} ${n ? 'unread' : ''}" data-id="${c.id}" title="افتح شات مع ${esc(c.display)}">
-          <span class="dot ${dotCls(c.status)}"></span>
-          <span class="nm"><b>${esc(c.display)}</b> <span style="font-size:10px;color:#8a7a60">${STATUS[c.status] || ''}</span></span>
+        rows.push(`<div class="buddy ${c.status === 'offline' ? 'off' : ''} ${n ? 'unread' : ''}" data-id="${c.id}" title="${esc(c.display)} — ${STATUS[c.status] || ''}">
+          ${FACE[c.status] || FACE.offline}
+          <span class="nm">${esc(c.display)}${c.status === 'offline' ? '' : ' <small>' + (STATUS[c.status] || '') + '</small>'}</span>
           ${n ? `<span class="badge">${n}</span>` : ''}
         </div>`);
       });
     };
-    group('متاح', on); group('أوفلاين', off);
+    group('الأصحاب (متاح)', on); group('الأصحاب (أوفلاين)', off);
     box.innerHTML = rows.join('');
     box.querySelectorAll('.buddy').forEach(el => el.addEventListener('click', () => openWin(el.dataset.id)));
     $('#onlineCount').textContent = on.length + ' متاح';
-    // refresh open windows' headers
     S.wins.forEach(w => { const c = S.byId[w.peer]; if (c) updateWinHeader(w, c); });
   }
 
@@ -236,10 +265,11 @@
     const el = mk('section', 'win im-win');
     el.innerHTML = `
       <header class="titlebar" data-drag="1">
-        <span class="tb-left"><span class="dot ${dotCls(peer.status)}"></span> <span class="peer-name">${esc(peer.display)}</span>
+        <span class="tb-left"><span class="logo-badge">T</span><span class="tb-title">${esc(peer.display)} — محادثة</span>
           <span class="peer-status">${STATUS[peer.status] || ''}</span></span>
-        <span class="tb-btns"><i class="tb"></i><i class="tb"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
+        <span class="tb-btns"><i class="tb-min"></i><i class="tb-max"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
       </header>
+      <div class="menubar"><span class="mi">محادثة</span><span class="mi">تعديل</span><span class="mi">ماسنجر</span><span class="mi">مساعدة</span></div>
       <div class="im-toolbar">
         <button class="fmt" data-fmt="**" title="عريض"><b>B</b></button>
         <button class="fmt" data-fmt="__" title="مائل"><i>I</i></button>
@@ -248,13 +278,14 @@
         <button class="smile" data-smile=":D">:D</button>
         <button class="smile" data-smile=";)">;)</button>
         <button class="smile" data-smile="&lt;3">♥</button>
+        <button class="smile" data-smile=":(">:(</button>
       </div>
       <div class="im-transcript"></div>
       <div class="im-compose">
         <textarea class="im-input" rows="3" placeholder="اكتب رسالتك… (Enter يبعت)"></textarea>
         <div class="im-actions">
-          <button class="btn primary send">إرسال</button>
           <button class="btn buzz">Buzz</button>
+          <button class="btn send">إرسال</button>
         </div>
       </div>`;
     $('#imLayer').appendChild(el);
@@ -295,9 +326,8 @@
     document.querySelectorAll('.buddy.sel').forEach(b => b.classList.remove('sel'));
   }
   function updateWinHeader(w, c){
-    const t = w.el.querySelector('.peer-name'); if (t) t.textContent = c.display;
+    const t = w.el.querySelector('.tb-title'); if (t) t.textContent = c.display + ' — محادثة';
     const s = w.el.querySelector('.peer-status'); if (s) s.textContent = STATUS[c.status] || '';
-    const d = w.el.querySelector('.titlebar .dot'); if (d) d.className = 'dot ' + dotCls(c.status);
   }
 
   async function loadHistory(w){
@@ -359,21 +389,22 @@
   function appendMsg(w, m, quiet){
     const mine = m.from === S.me.id;
     const who = mine ? 'أنا' : (S.byId[m.from] ? S.byId[m.from].display : 'صاحبك');
-    const color = mine ? '#003399' : ((S.byId[m.from] && S.byId[m.from].color) || '#8a3b00');
+    const color = mine ? '#0000c0' : '#3a3a3a';
     const t = new Date(m.at);
     const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
     if (m.kind === 'buzz') {
       const d = mk('div', 'line');
-      d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="buzzline">📢 ${mine ? 'أنت بعتّ Buzz!' : esc(who) + ' بعتلك Buzz!'}</span>`;
+      d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="buzzline">${mine ? 'أنت بعتّ Buzz!' : esc(who) + ' بعتلك Buzz!'}</span>`;
       w.trans.appendChild(d);
       return;
     }
-    const body = esc(m.body)
+    let body = esc(m.body);
+    body = emo(body)
       .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
       .replace(/__([^_]+)__/g, '<i>$1</i>')
       .replace(/\n/g, '<br>');
     const d = mk('div', 'line');
-    d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="n" style="color:${color}">${esc(who)}:</span> <span class="m">${body}</span>`;
+    d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="n" style="color:${color}">${esc(who)}:</span> ${body}`;
     w.trans.appendChild(d);
   }
 
