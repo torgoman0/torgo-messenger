@@ -226,7 +226,7 @@
   }
 
   const lo = $('#logoutBtn'); if (lo) lo.addEventListener('click', () => doLogout(false));
-  $('#refreshBtn').addEventListener('click', () => poll());
+  const rf = $('#refreshBtn'); if (rf) rf.addEventListener('click', () => poll());
   $('#statusSel').addEventListener('change', async e => {
     const st = e.target.value;
     $('#meDot').className = 'dot ' + dotCls(st);
@@ -508,6 +508,7 @@
   };
 
   const A = {
+    refresh(){ poll(); },
     signout(){ doLogout(false); },
 
     messages(){
