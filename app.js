@@ -597,6 +597,7 @@
     const railCaret = el.querySelector('.im-rail-caret');
     if (railCaret) { railCaret.title = 'خيارات صورة العرض'; railCaret.addEventListener('click', () => toast('اختار صورة من المربع اللي جنبها')); }
     paintAvatar(w);
+    if (S.byId[w.peer]) loadAvatar(S.byId[w.peer]).then(() => paintAvatar(w));
     const addB = el.querySelector('.pres-add'), ignB = el.querySelector('.pres-ignore');
     if (addB) { addB.title = 'ده صاحبك بالفعل'; addB.addEventListener('click', () => toast('ده صاحبك بالفعل — مش محتاج تضيفه')); }
     if (ignB) { ignB.title = 'مش محتاج تتجاهله'; ignB.addEventListener('click', () => toast('انتوا أصحاب — مش محتاج تتجاهله')); }
@@ -689,11 +690,17 @@
   }
   function paintAvatar(w){
     const c = S.byId[w.peer]; const av = avatarOf(c);
-    if (!av) return;
-    const pf = w.el.querySelector('.pres-face');
-    if (pf) { pf.style.backgroundImage = 'url("' + av + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
-    const tm = w.el.querySelector('.tb-mark');
-    if (tm) { tm.style.backgroundImage = 'url("' + av + '")'; tm.style.backgroundSize = 'cover'; }
+    if (av) {
+      const pf = w.el.querySelector('.pres-face');
+      if (pf) { pf.style.backgroundImage = 'url("' + av + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
+      const tm = w.el.querySelector('.tb-mark');
+      if (tm) { tm.style.backgroundImage = 'url("' + av + '")'; tm.style.backgroundSize = 'cover'; }
+    }
+    const mine = S.me && AV[S.me.id];
+    if (mine) {
+      const rail = w.el.querySelector('.im-rail');
+      if (rail) { rail.style.backgroundImage = 'url("' + mine + '")'; rail.style.backgroundSize = 'cover'; rail.style.backgroundPosition = 'center'; }
+    }
   }
 
   function updateWinHeader(w, c){
