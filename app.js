@@ -193,7 +193,7 @@
       window.__rt = RT;
       if (RT.channel) { try { RT.client.removeChannel(RT.channel); } catch (e) {} }
       RT.channel = RT.client.channel('tg:' + S.me.id)
-        .on('broadcast', { event: 'ping' }, () => { poll(); })
+        .on('broadcast', { event: 'ping' }, () => { quickSync(); })
         .subscribe((status) => {
           window.__rtStatus = status;
           if (status === 'SUBSCRIBED') {
@@ -201,6 +201,15 @@
             if (S.timer) { clearInterval(S.timer); S.timer = setInterval(poll, POLL_MS_RT); }
           }
         });
+    } catch (e) {}
+  }
+  async function quickSync(){
+    try {
+      const r = await rpc('tg_since', { p_token:S.token, p_after:S.lastId || 0 });
+      if (!r || r.error || !r.messages || !r.messages.length) return;
+      S.quiet = true;
+      r.messages.forEach(handleMsg);
+      localStorage.setItem(cursorKey(), String(S.lastId));
     } catch (e) {}
   }
   async function rtPing(peerId){
