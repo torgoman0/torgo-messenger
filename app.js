@@ -242,6 +242,7 @@
       S.statusMsg = r.status_msg || '';
       S.byId = {}; S.contacts.forEach(c => S.byId[c.id] = c);
       renderContacts(); updateReqBadge();
+      S.wins.forEach(w => renderBanner(w));
       (r.messages || []).forEach(handleMsg);
       localStorage.setItem(cursorKey(), String(S.lastId));
       S.quiet = false;
@@ -316,6 +317,7 @@
         <span class="tb-btns"><i class="tb-min"></i><i class="tb-max"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
       </header>
       <div class="menubar"><span class="mi">محادثة</span><span class="mi">تعديل</span><span class="mi">ماسنجر</span><span class="mi">مساعدة</span></div>
+      <div class="im-banner" hidden></div>
       <div class="im-toolbar">
         <button class="fmt" data-fmt="**" title="عريض"><b>B</b></button>
         <button class="fmt" data-fmt="__" title="مائل"><i>I</i></button>
@@ -335,7 +337,8 @@
           <button class="btn buzz">Buzz</button>
           <button class="btn send">إرسال</button>
         </div>
-      </div>`;
+      </div>
+      <div class="im-foot"></div>`;
     $('#imLayer').appendChild(el);
 
     const idx = S.wins.size;
@@ -343,7 +346,9 @@
       el.style.left = (330 + (idx % 4) * 26) + 'px';
       el.style.top  = (70 + (idx % 4) * 22) + 'px';
     }
-    w = { peer:peerId, el, trans:el.querySelector('.im-transcript'), input:el.querySelector('.im-input'), lastId:0, loaded:false };
+    w = { peer:peerId, el, trans:el.querySelector('.im-transcript'), input:el.querySelector('.im-input'), lastId:0, loaded:false,
+          foot:el.querySelector('.im-foot'), banner:el.querySelector('.im-banner') };
+    renderBanner(w);
     S.wins.set(peerId, w);
     delete S.unread[peerId];
     renderContacts();
@@ -360,6 +365,23 @@
     makeDraggable(el, el.querySelector('.titlebar'));
     focusWin(w);
     loadHistory(w);
+  }
+
+  function renderBanner(w){
+    if (!w.banner) return;
+    const inv = S.me && S.me.status === 'invisible';
+    if (!inv) { w.banner.hidden = true; w.banner.textContent = ''; return; }
+    const peer = S.byId[w.peer];
+    w.banner.hidden = false;
+    w.banner.textContent = 'انت ظاهر «مخفي» لـ ' + (peer ? peer.display : '') + ' — بيشوفوك offline ومش هيعرفوا انك متاح.';
+  }
+
+  function renderFoot(w, when){
+    if (!w.foot || !when) return;
+    const d = new Date(when);
+    const date = d.toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
+    const time = d.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
+    w.foot.textContent = 'آخر رسالة في المحادثة: ' + date + ' الساعة ' + time;
   }
 
   function focusWin(w){
@@ -444,6 +466,7 @@
       const d = mk('div', 'line');
       d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="buzzline">${mine ? 'أنت بعتّ Buzz!' : esc(who) + ' بعتلك Buzz!'}</span>`;
       w.trans.appendChild(d);
+      renderFoot(w, m.at);
       return;
     }
     let body = esc(m.body);
@@ -454,6 +477,7 @@
     const d = mk('div', 'line');
     d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="n" style="color:${color}">${esc(who)}:</span> ${body}`;
     w.trans.appendChild(d);
+    renderFoot(w, m.at);
   }
 
   function addSys(w, text){

@@ -229,3 +229,14 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
   .dlg-body{font-size:13px}
   .dlg-item{font-size:13px;padding:8px 6px}
 }
+
+/* --- reference-match chrome: status banner + footer line --- */
+.im-banner{
+  background:#fffbe0;border-bottom:1px solid #d8d2b0;color:#4a4222;
+  font-size:12px;padding:5px 8px;line-height:1.5;
+}
+.im-banner[hidden]{display:none;}
+.im-foot{
+  border-top:1px solid #c8c8c8;background:#f7f7f7;color:#555;
+  font-size:11px;padding:4px 8px;min-height:20px;
+}
