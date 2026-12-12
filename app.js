@@ -210,7 +210,6 @@
     S.quiet = S.cursor === 0;
     S.seen.clear();
     renderSoundBtn();
-    renderSoundBtn();
     poll(); startPolling();
   }
 
@@ -823,7 +822,6 @@
           S.lastId = Number(localStorage.getItem(cursorKey()) || 0);
           S.quiet = S.lastId === 0;
           renderSoundBtn();
-    renderSoundBtn();
     poll(); startPolling();
           return;
         }
