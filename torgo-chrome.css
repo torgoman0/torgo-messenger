@@ -1,0 +1,227 @@
+/* ==========================================================================
+   TorGo Messenger — classic chrome kit (Yahoo Messenger 8.x / 10.x)
+   Visual furniture only: window frame, title bar and its buttons, menu row,
+   the 32px toolbar button box, the Call pill, the 16px classic scrollbar,
+   emoticon/IMVironment button boxes, presence dots, XP form controls.
+   No window layout: the IM window, sign-in window and buddy list are laid out
+   by their own owners. Everything is a --tg-* token or a self-contained glyph.
+   ========================================================================== */
+
+:root{
+  /* title bar: 8.x is the light lavender, 10.x and sign-in the deeper violet */
+  /* measured off ref/ym8-im.jpg and ref/ym-signin.jpg: a bright sheen at the
+     top, then a smooth fall to the darker bottom edge, with a slight lift at
+     the very bottom */
+  --tg-bar8:linear-gradient(180deg,#8E88C6 0%,#CFC9FF 13%,#C6BFFF 30%,#AEA6EA 62%,#8F87D3 88%,#7A73C1 100%);
+  --tg-bar10:linear-gradient(180deg,#B9A0F3 0%,#B39AEE 22%,#8A63D2 62%,#6A44BE 88%,#7751CA 100%);
+  --tg-face:#ECE9D8;         /* menu bars, dialog face */
+  --tg-strip:#F4F5EF;        /* toolbars and strips */
+  --tg-paper:#FFFFFF;
+  --tg-edge:#6A6580;         /* hard window outline */
+  --tg-ink:#000; --tg-ink-soft:#3A3A3A; --tg-ink-mute:#7A7A7A;
+  --tg-own:#0000C0;          /* your nickname */
+  --tg-other:#8B0000;        /* the other person's nickname */
+  --tg-font:Tahoma,"Segoe UI","Noto Sans Arabic",Arial,sans-serif;
+}
+
+/* ---------- window frame: square corners, 1px outline, 1px inner bevel ------ */
+.win{
+  position:absolute; background:var(--tg-face); color:var(--tg-ink);
+  border:1px solid var(--tg-edge); border-radius:0;
+  box-shadow:2px 2px 7px rgba(0,0,0,.30);
+  overflow:hidden; font:11px/1.45 var(--tg-font);
+}
+.win > .menubar{border-inline:1px solid #fff}
+
+/* ---------- title bar ------------------------------------------------------ */
+.titlebar{
+  height:26px; display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:0 2px 0 6px;
+  background:var(--tg-bar8);
+  border-bottom:1px solid #8E8AB0;
+  color:#fff; font:bold 11px/1 var(--tg-font); user-select:none; cursor:move;
+}
+.win--10 > .titlebar{
+  background:var(--tg-bar10);
+  border-bottom:1px solid #6B4AA8;
+}
+.tb-left{display:flex; align-items:center; gap:5px; min-width:0; overflow:hidden; white-space:nowrap}
+.tb-title{overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px 0 rgba(58,43,94,.65)}
+.win--10 > .titlebar .tb-title{text-shadow:1px 1px 0 rgba(40,20,70,.75)}
+.peer-status{font-weight:normal; font-size:10px; opacity:.85; margin-inline-start:4px}
+/* 16px TorGo mark, drawn in CSS so no image path is needed */
+.logo-badge{
+  width:16px; height:16px; flex:0 0 auto; display:inline-block;
+  border:0; padding:0; border-radius:0; color:transparent; overflow:hidden; text-indent:-99px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 8h48a7 7 0 0 1 7 7v24a7 7 0 0 1-7 7H36L20 58V46H8a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z' fill='%23FFCC00' stroke='%238A6D00' stroke-width='4'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%232B2B2B'/%3E%3Ccircle cx='42' cy='26' r='4' fill='%232B2B2B'/%3E%3Cpath d='M19 35c4.6 5.4 21.4 5.4 26 0' stroke='%232B2B2B' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;
+}
+
+/* ---------- window buttons: one 21x21 raised button, grey face, dark glyph --- */
+.tb-btns{display:flex; align-items:center; gap:2px; flex:0 0 auto}
+.tb-btn, .tb-btns > i, .tb-btns > button{
+  position:relative; width:21px; height:21px; flex:0 0 auto; padding:0; margin:0;
+  display:inline-block; border:1px solid #7C7A6E; border-radius:2px;
+  background:linear-gradient(180deg,#FDFDFB 0%,#EFEEE8 45%,#DCDBD3 55%,#E9E8E1 100%);
+  box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #B9B7AB;
+  cursor:pointer; font:0/0 a; color:transparent; overflow:hidden; text-indent:-99px;
+}
+.tb-btn::after, .tb-btns > i::after, .tb-btns > button::after{
+  content:""; position:absolute; inset:0; background-repeat:no-repeat;
+  background-position:center; background-size:11px 11px;
+}
+.tb-btn:hover, .tb-btns > button:hover{background:linear-gradient(180deg,#FFFDF2,#F8F3DC 45%,#E9E1C4 55%,#F5EFDA)}
+.tb-btn:active, .tb-btns > button:active{box-shadow:inset 1px 1px 0 #B9B7AB, inset -1px -1px 0 #fff}
+.tb-btns > i{cursor:default}
+.tb-min::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 8.6h7.2' stroke='%23201F1B' stroke-width='1.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.tb-max::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2.7' y='2.7' width='6.6' height='6.6' fill='none' stroke='%23201F1B' stroke-width='1.2'/%3E%3C/svg%3E")}
+.tb-restore::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1.9' y='4.3' width='5.8' height='5.8' fill='none' stroke='%23201F1B' stroke-width='1.1'/%3E%3Cpath d='M4.3 4.3V2.5h5.8v5.8h-1.8' fill='none' stroke='%23201F1B' stroke-width='1.1'/%3E%3C/svg%3E")}
+.tb-x::after, .tb-x-static::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.9 2.9l6.2 6.2M9.1 2.9L2.9 9.1' stroke='%23201F1B' stroke-width='1.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.tb-x:hover{background:linear-gradient(180deg,#FBE3DE,#F3C9C1 45%,#E3A79B 55%,#F6D7D0); border-color:#A2503F}
+.tb-x:hover::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.9 2.9l6.2 6.2M9.1 2.9L2.9 9.1' stroke='%23A01E0C' stroke-width='1.7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.tb-x-static{opacity:.85; cursor:default}
+
+/* ---------- menu row ------------------------------------------------------- */
+.menubar{
+  height:18px; display:flex; align-items:center; gap:2px; padding:0 4px;
+  background:var(--tg-face); border-bottom:1px solid #B8B4A8;
+  font:11px/18px var(--tg-font); color:var(--tg-ink);
+}
+.menubar .mi{padding:0 5px; cursor:default; white-space:nowrap}
+.menubar .mi u{text-decoration:underline}
+.menubar .mi:hover{background:#B39CE3; color:#fff}
+.im-search{
+  margin-inline-start:auto; display:flex; align-items:center; gap:3px;
+  width:150px; height:16px; padding:0 4px 0 3px; background:#fff;
+  border:1px solid #B7B7AE; box-shadow:inset 1px 1px 0 #E2E2DA;
+  color:var(--tg-ink-mute); font:11px/16px var(--tg-font);
+}
+.im-search input{border:0; outline:0; width:100%; height:14px; padding:0; background:none;
+  font:11px var(--tg-font); color:var(--tg-ink)}
+.im-search .mag{width:12px; height:12px; flex:0 0 auto;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.4' fill='none' stroke='%238F8F8F' stroke-width='1.6'/%3E%3Cpath d='M10.3 10.3L14 14' stroke='%238F8F8F' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat}
+
+/* ---------- 32px icon button (the box only; icons come from assets/icons) --- */
+.tg-iconbtn{
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  min-width:56px; height:66px; padding:2px 4px; background:none;
+  border:1px solid transparent; border-radius:2px; cursor:pointer;
+  font:11px/1.1 var(--tg-font); color:var(--tg-ink-soft);
+}
+.tg-iconbtn svg, .tg-iconbtn img{width:32px; height:32px; display:block}
+.tg-iconbtn span{margin-top:2px; white-space:nowrap}
+.tg-iconbtn:hover{border-color:#C3B8E8; background:#F0EDFA}
+.tg-iconbtn:active{background:#E4DFF6; border-color:#A99BD8}
+.tg-iconbtn:disabled{opacity:.5; cursor:default}
+.tg-iconbtn.has-menu{position:relative}
+.tg-iconbtn.has-menu::after{content:""; position:absolute; inset-inline-end:5px; top:26px; width:7px; height:7px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%233A3A3A'/%3E%3C/svg%3E") center/7px no-repeat}
+
+/* ---------- Call pill ------------------------------------------------------ */
+.tb-pill{
+  display:inline-flex; align-items:center; height:34px; margin-inline-end:4px; padding:0 2px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F7F6FC 48%,#EDEBF6 52%,#FBFAFE 100%);
+  border:1px solid #C6C2DA; border-radius:17px;
+  box-shadow:inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,.08);
+  cursor:pointer; font:12px/1 var(--tg-font); color:var(--tg-ink-soft);
+}
+.tb-pill .ph{width:26px; height:26px; margin-inline-end:6px}
+.tb-pill .lbl{padding-inline-end:8px}
+.tb-pill .seg{display:flex; align-items:center; justify-content:center; width:18px; height:26px;
+  margin-inline-start:2px; border-inline-start:1px solid #D3D0E2;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%233A3A3A'/%3E%3C/svg%3E") center/10px no-repeat}
+.tb-pill:hover{border-color:#B0A6D8}
+.tb-chevron{width:22px; height:22px; padding:0; border:1px solid transparent; border-radius:2px; cursor:pointer;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M22 24l8 8-8 8M35 24l8 8-8 8' fill='none' stroke='%231E1E1E' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.tb-chevron:hover{background-color:#E9E5F8; border-color:#C3B8E8}
+
+/* ---------- classic 16px scrollbar (add .tg-scroll to any scroll box) ------- */
+.tg-scroll{scrollbar-color:#D8D6CB #F1F1E8}
+.tg-scroll::-webkit-scrollbar{width:16px; height:16px}
+.tg-scroll::-webkit-scrollbar-track{background:#F1F1E8; box-shadow:inset 1px 0 0 #C8C6BA}
+.tg-scroll::-webkit-scrollbar-thumb{
+  background:linear-gradient(90deg,#FFFFFF 0%,#EFEFE8 40%,#D6D4C9 100%);
+  border:1px solid #9A988C; border-radius:0; min-height:24px;
+}
+.tg-scroll::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#FFFFFF,#E8E6DC 40%,#C9C7BB)}
+.tg-scroll::-webkit-scrollbar-button:single-button{
+  display:block; width:16px; height:16px; background-color:#EDEDE4; border:1px solid #9A988C;
+  background-repeat:no-repeat; background-position:center;
+}
+.tg-scroll::-webkit-scrollbar-button:single-button:vertical:decrement{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 10.2l4.8-4.4 4.8 4.4z' fill='%23343434'/%3E%3C/svg%3E")}
+.tg-scroll::-webkit-scrollbar-button:single-button:vertical:increment{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 5.8l4.8 4.4 4.8-4.4z' fill='%23343434'/%3E%3C/svg%3E")}
+
+/* ---------- emoticon row buttons ------------------------------------------ */
+.emo-btn, .smile, .fmt{
+  width:24px; height:24px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+  background:none; border:1px solid transparent; border-radius:2px; cursor:pointer;
+  font:bold 11px var(--tg-font); color:var(--tg-ink-soft);
+}
+.emo-btn svg, .smile svg{width:18px; height:18px; display:block}
+.emo-btn:hover, .smile:hover, .fmt:hover{border-color:#C3B8E8; background:#F0EDFA}
+.emo-btn:active, .smile:active, .fmt:active{background:#E4DFF6}
+.emo-btn.has-menu{position:relative; padding-inline-end:6px}
+.emo-btn.has-menu::after{content:""; position:absolute; inset-inline-end:0; bottom:1px; width:6px; height:6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%23555'/%3E%3C/svg%3E") center/6px no-repeat}
+.imv-btn{
+  display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 8px 0 4px;
+  background:linear-gradient(180deg,#FDFDFB,#EFEEE7); border:1px solid #C9C7BC; border-radius:2px;
+  font:11px/1 var(--tg-font); color:var(--tg-ink); cursor:pointer;
+}
+.imv-btn svg{width:18px; height:18px}
+.imv-btn:hover{border-color:#A99BD8; background:linear-gradient(180deg,#FFFFFF,#F2EFFC)}
+.buddy-btn{width:24px; height:24px; padding:0; border:1px solid transparent; background:none; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center}
+.buddy-btn svg{width:16px; height:16px}
+.buddy-btn:hover{border-color:#C3B8E8; background:#F0EDFA}
+
+/* ---------- presence dots (8px) ------------------------------------------- */
+.dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 auto;
+  border:1px solid rgba(0,0,0,.35); box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.dot.online{background:radial-gradient(circle at 35% 30%,#C9F79B,#4CB52A 65%,#1F7A12)}
+.dot.busy{background:radial-gradient(circle at 35% 30%,#FFB3A6,#D8453A 65%,#8E2013)}
+.dot.away{background:radial-gradient(circle at 35% 30%,#FFE3A0,#F0A400 65%,#B57000)}
+.dot.brb{background:radial-gradient(circle at 35% 30%,#FFD98A,#E8890A 65%,#9E5500)}
+.dot.invisible{background:radial-gradient(circle at 35% 30%,#E8E5D8,#B4B0A2 65%,#7A766A)}
+.dot.offline{background:radial-gradient(circle at 35% 30%,#EDEAE0,#C6C2B4 65%,#918D80)}
+.dot.lg{width:10px; height:10px}
+
+/* ---------- XP form controls ---------------------------------------------- */
+.btn{
+  font:11px var(--tg-font); color:var(--tg-ink); padding:3px 10px; min-height:22px;
+  border:1px solid #7C7A6E; border-radius:2px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F1F0EA 45%,#DEDDD5 55%,#EDECE5 100%);
+  box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #C4C2B6; cursor:pointer;
+}
+.btn:hover{border-color:#8E7FC4; background:linear-gradient(180deg,#FFFFFF,#F4F1FE 45%,#E4DEF8 55%,#F3F0FD)}
+.btn:active{box-shadow:inset 1px 1px 0 #C4C2B6; padding-top:4px}
+.btn[disabled]{color:#8A8A8A; box-shadow:none}
+.btn--violet{
+  color:#2A1B4E; background:linear-gradient(180deg,#FBFAFE 0%,#EDE7FB 45%,#D8CBF3 55%,#EFE9FB 100%);
+  border-color:#7A5BC0; box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #B7A6DE;
+}
+input[type=text], input[type=password], textarea, select{
+  font:11px var(--tg-font); color:var(--tg-ink); background:var(--tg-paper);
+  border:1px solid #7C7A6E; border-radius:0; padding:2px 4px;
+  box-shadow:inset 1px 1px 0 #B9B7AB, inset -1px -1px 0 #fff;
+}
+input[type=text]:focus, input[type=password]:focus, textarea:focus{outline:1px dotted #5B3FA8; outline-offset:1px}
+input[type=checkbox]{
+  width:13px; height:13px; margin:0; vertical-align:-2px; appearance:none; position:relative;
+  background:#fff; border:1px solid #7C7A6E; box-shadow:inset 1px 1px 0 #B9B7AB; border-radius:0;
+}
+input[type=checkbox]:checked::after{
+  content:""; position:absolute; inset:1px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4l2.6 2.8L10 3.4' stroke='%23222' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;
+}
+
+/* ---------- OPTIONAL: transcript typography (the IM window owner decides) ---
+   Included because it is what the reference shows: bold coloured name, then a
+   colon and the text, no timestamp on the line. */
+.im-transcript .n{font-weight:700}
+.im-transcript .n.own{color:var(--tg-own)}
+.im-transcript .n.other{color:var(--tg-other)}
+.im-transcript .t{display:none; color:var(--tg-ink-mute); font:10px var(--tg-font); margin-inline-end:4px}
+.im-transcript .line:hover .t{display:inline}
+.im-transcript .emo{width:16px; height:16px; vertical-align:-3px; margin:0 1px}
