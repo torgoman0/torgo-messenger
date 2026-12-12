@@ -562,11 +562,15 @@
             const no = mk('button', 'btn', 'رفض');
             ok.addEventListener('click', async () => {
               await rpc('tg_friend_accept', { p_token:S.token, p_from:rq.id });
-              row.remove(); toast('بقيتوا أصحاب'); poll();
+              row.remove(); toast('بقيتوا أصحاب');
+              if (!box.children.length) { el.querySelector('.dlg-body').innerHTML = '<p class="dlg-p">مفيش طلبات جديدة.</p>'; }
+              poll();
             });
             no.addEventListener('click', async () => {
               await rpc('tg_friend_decline', { p_token:S.token, p_from:rq.id });
-              row.remove(); toast('الطلب اترفض'); poll();
+              row.remove(); toast('الطلب اترفض');
+              if (!box.children.length) { el.querySelector('.dlg-body').innerHTML = '<p class="dlg-p">مفيش طلبات جديدة.</p>'; }
+              poll();
             });
             row.appendChild(ok); row.appendChild(no);
             box.appendChild(row);
