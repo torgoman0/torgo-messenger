@@ -209,8 +209,10 @@
   function setNet(ok){
     if (ok === S.net) return;
     S.net = ok;
-    $('#netState').textContent = ok ? 'متصل' : 'النت واقف — بحاول';
-    $('#netState').style.color = ok ? '' : '#b3261e';
+    const ns = $('#netState'); if (!ns) return;
+    ns.textContent = ok ? 'متصل' : 'النت واقف — بحاول';
+    ns.style.color = ok ? '' : '#b3261e';
+    const cd = $('#connDot'); if (cd) cd.className = 'conn-dot' + (ok ? '' : ' bad');
   }
 
   async function doLogout(silent){
@@ -254,7 +256,7 @@
     group('الأصحاب (متاح)', on); group('الأصحاب (أوفلاين)', off);
     box.innerHTML = rows.join('');
     box.querySelectorAll('.buddy').forEach(el => el.addEventListener('click', () => openWin(el.dataset.id)));
-    $('#onlineCount').textContent = on.length + ' متاح';
+    const oc = $('#onlineCount'); if (oc) oc.textContent = on.length + ' متاح';
     S.wins.forEach(w => { const c = S.byId[w.peer]; if (c) updateWinHeader(w, c); });
   }
 
