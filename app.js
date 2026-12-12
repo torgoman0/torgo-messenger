@@ -239,10 +239,12 @@
     } catch (e) { return null; }
   }
 
+  const AV_BUSY = {};
   async function loadAvatar(u){
-    if (!u || !u.avatar || AV[u.id]) return;
-    AV[u.id] = 'pending';
+    if (!u || !u.avatar || AV[u.id] || AV_BUSY[u.id]) return;
+    AV_BUSY[u.id] = true;
     const url = await fetchMedia(u.avatar);
+    delete AV_BUSY[u.id];
     AV[u.id] = url || '';
     if (url) renderContacts();
   }
@@ -745,6 +747,22 @@
     }
     appendMsg(w, m, false);
     if (!mine) {
+    if (m.kind === 'buzz') { w.el.classList.remove('shake'); void w.el.offsetWidth; w.el.classList.add('shake'); playBuzz(); }
+      else { playMsg(); }
+      const active = document.activeElement === w.input || document.hasFocus();
+      if (!active) { S.unread[peerId] = (S.unread[peerId] || 0) + 1; renderContacts(); }
+      document.title = '💬 رسالة من ' + (S.byId[peerId] ? S.byId[peerId].display : '') + ' — TorGo';
+      setTimeout(() => { document.title = 'TorGo Messenger'; }, 6000);
+    }
+    w.trans.scrollTop = w.trans.scrollHeight;
+  }
+
+  function appendMsg(w, m, quiet){
+    const mine = m.from === S.me.id;
+    const who = mine ? 'أنا' : (S.byId[m.from] ? S.byId[m.from].display : 'صاحبك');
+    const color = mine ? '#0000c0' : '#8b0000';
+    const t = new Date(m.at);
+    const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
       if (m.kind === 'img' || m.kind === 'file') {
       const bits = String(m.body || '').split('|');
       const id = bits[0], size = Number(bits[1] || 0), nm = bits.slice(2).join('|');
@@ -770,22 +788,6 @@
       renderFoot(w, m.at);
       return;
     }
-    if (m.kind === 'buzz') { w.el.classList.remove('shake'); void w.el.offsetWidth; w.el.classList.add('shake'); playBuzz(); }
-      else { playMsg(); }
-      const active = document.activeElement === w.input || document.hasFocus();
-      if (!active) { S.unread[peerId] = (S.unread[peerId] || 0) + 1; renderContacts(); }
-      document.title = '💬 رسالة من ' + (S.byId[peerId] ? S.byId[peerId].display : '') + ' — TorGo';
-      setTimeout(() => { document.title = 'TorGo Messenger'; }, 6000);
-    }
-    w.trans.scrollTop = w.trans.scrollHeight;
-  }
-
-  function appendMsg(w, m, quiet){
-    const mine = m.from === S.me.id;
-    const who = mine ? 'أنا' : (S.byId[m.from] ? S.byId[m.from].display : 'صاحبك');
-    const color = mine ? '#0000c0' : '#8b0000';
-    const t = new Date(m.at);
-    const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
     if (m.kind === 'buzz') {
       const d = mk('div', 'line');
       d.innerHTML = `<span class="t">[${hh}:${mm}]</span> <span class="buzzline">${mine ? 'أنت بعتّ Buzz!' : esc(who) + ' بعتلك Buzz!'}</span>`;
