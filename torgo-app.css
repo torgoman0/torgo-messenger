@@ -47,3 +47,16 @@ body.tg-resizing, body.tg-resizing *{user-select:none !important}
 .im-win .im-file{display:inline-block; margin:2px 0; color:#0000c0; text-decoration:underline}
 .im-win .im-file:hover{color:#8b0000}
 #meAvatar{background-repeat:no-repeat; background-size:cover; background-position:center}
+
+/* ---------- games: XO board inside the transcript ---------- */
+.im-win .game-line{text-align:center;margin:6px 0}
+.im-win .xo-head{font:bold 11px Tahoma,Arial;color:#2b4a7a;margin-bottom:3px}
+.im-win .xo-board{display:grid;grid-template-columns:repeat(3,34px);grid-auto-rows:34px;gap:2px;justify-content:center;margin:0 auto}
+.im-win .xo-cell{
+  width:34px;height:34px;padding:0;cursor:pointer;
+  border:1px solid #8b8b84;background:linear-gradient(180deg,#ffffff,#f0efe8);
+  font:bold 18px/1 Tahoma,Arial;color:#222;
+}
+.im-win .xo-cell:hover{background:#eef4ff}
+.im-win .xo-cell.x{color:#0a34be}
+.im-win .xo-cell.o{color:#b12b1c}

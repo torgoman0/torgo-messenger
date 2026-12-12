@@ -161,6 +161,16 @@
     '(الملف مش موجود)': '(the file is gone)',
     'استنى شوية': 'Slow down a moment',
 
+    'اختار لعبة:': 'Pick a game:',
+    'XO — تلاتة في صف': 'XO — three in a row',
+    'شطرنج — جاي قريب': 'Chess — coming soon',
+    'دورك': 'Your turn',
+    'مستني صاحبك': 'Waiting for your friend',
+    'كسبت!': 'You win!',
+    'خسرت': 'You lost',
+    'تعادل': 'Draw',
+    ' بدأ لعبة XO': ' started a game of XO',
+
     /* ---- friend requests ---- */
     'ده اسمك انت': 'That is your own name',
     'انتوا أصحاب بالفعل': 'You are already friends',

@@ -581,7 +581,27 @@
     const toolBy = cls => { const i = el.querySelector('.im-tool .' + cls); return i ? i.closest('button') : null; };
     const photosBtn = toolBy('ti-photos'), fileBtn = toolBy('ti-file');
     const plugBtn = toolBy('ti-plug'), camBtn = toolBy('ti-cam'), gamesBtn = toolBy('ti-dice');
-    [plugBtn, camBtn, gamesBtn].forEach(b => { if (b) { b.title = 'لسه مش متاح — جاي قريب'; b.addEventListener('click', () => toast(b.title)); } });
+    [plugBtn, camBtn].forEach(b => { if (b) { b.title = 'لسه مش متاح — جاي قريب'; b.addEventListener('click', () => toast(b.title)); } });
+    if (gamesBtn) {
+      gamesBtn.title = 'ألعاب';
+      gamesBtn.addEventListener('click', () => {
+        dialog({
+          title:'ألعاب',
+          html:'<p class="dlg-p">اختار لعبة:</p>',
+          onOpen(el, close){
+            const box = mk('div', 'dlg-list');
+            const xo = mk('button', 'dlg-item', '<span>XO — تلاتة في صف</span>');
+            xo.addEventListener('click', () => { close(); startXO(w); });
+            box.appendChild(xo);
+            const chess = mk('button', 'dlg-item', '<span>شطرنج — جاي قريب</span>');
+            chess.disabled = true;
+            box.appendChild(chess);
+            el.querySelector('.dlg-body').appendChild(box);
+          },
+          buttons:[{label:'إغلاق'}]
+        });
+      });
+    }
     if (photosBtn) {
       photosBtn.title = 'ابعت صورة';
       photosBtn.addEventListener('click', () => pickFile('image/*', async f => {
@@ -787,7 +807,8 @@
     const color = mine ? '#0000c0' : '#8b0000';
     const t = new Date(m.at);
     const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
-      if (m.kind === 'img' || m.kind === 'file') {
+      if (m.kind === 'game') { applyGameMsg(w, m); renderFoot(w, m.at); return; }
+    if (m.kind === 'img' || m.kind === 'file') {
       const bits = String(m.body || '').split('|');
       const id = bits[0], size = Number(bits[1] || 0), nm = bits.slice(2).join('|');
       const d = mk('div', 'line');
@@ -844,6 +865,79 @@
       if (!r || r.error) { toast(r && r.error === 'slow_down' ? 'استنى شوية' : 'الرسالة مش اتبعتت'); return; }
       quickSync();
     } catch (e) { toast('مشكلة في الاتصال'); }
+  }
+
+  /* ---------------- games: XO ---------------- */
+  const XO_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function xoWinner(b){
+    for (let i = 0; i < XO_WINS.length; i++) {
+      const w = XO_WINS[i];
+      if (b[w[0]] && b[w[0]] === b[w[1]] && b[w[0]] === b[w[2]]) return b[w[0]];
+    }
+    return b.every(v => v) ? 'draw' : null;
+  }
+  function gameState(w, gid, starterId){
+    w.games = w.games || {};
+    if (!w.games[gid]) w.games[gid] = { board:Array(9).fill(''), starter:starterId, turn:'X', line:null };
+    return w.games[gid];
+  }
+  function paintGame(w, gid){
+    const g = w.games && w.games[gid]; if (!g) return;
+    if (!g.line || !g.line.isConnected) {
+      g.line = mk('div', 'line game-line');
+      g.line.innerHTML = '<div class="xo-head"></div><div class="xo-board"></div>';
+      w.trans.appendChild(g.line);
+      const boardEl = g.line.querySelector('.xo-board');
+      for (let i = 0; i < 9; i++) {
+        const b = mk('button', 'xo-cell');
+        b.dataset.i = String(i);
+        b.addEventListener('click', () => playCell(w, gid, i));
+        boardEl.appendChild(b);
+      }
+    }
+    const myMark = (g.starter === S.me.id) ? 'X' : 'O';
+    const res = xoWinner(g.board);
+    const head = g.line.querySelector('.xo-head');
+    head.textContent = res === 'draw' ? 'تعادل' : res ? (res === myMark ? 'كسبت!' : 'خسرت') :
+      (g.turn === myMark ? 'دورك' : 'مستني صاحبك');
+    g.line.querySelectorAll('.xo-cell').forEach((c, i) => {
+      c.textContent = g.board[i] || '';
+      c.className = 'xo-cell' + (g.board[i] ? ' ' + g.board[i].toLowerCase() : '');
+    });
+    w.trans.scrollTop = w.trans.scrollHeight;
+  }
+  function applyGameMsg(w, m){
+    const p = String(m.body || '').split('|');
+    if (p[0] !== 'xo') return;
+    const gid = p[1], act = p[2], cell = Number(p[3]);
+    const g = gameState(w, gid, m.from);
+    if (act === 'start') { g.board = Array(9).fill(''); g.turn = 'X'; g.starter = m.from; }
+    else if (act === 'move' && !xoWinner(g.board) && g.board[cell] === '') {
+      const mark = (m.from === g.starter) ? 'X' : 'O';
+      g.board[cell] = mark;
+      g.turn = (mark === 'X') ? 'O' : 'X';
+    }
+    paintGame(w, gid);
+    if (act === 'start' && m.from !== S.me.id) {
+      playMsg();
+      toast(((S.byId[m.from] || {}).display || '') + ' بدأ لعبة XO');
+    }
+  }
+  async function playCell(w, gid, i){
+    const g = w.games && w.games[gid]; if (!g) return;
+    const myMark = (g.starter === S.me.id) ? 'X' : 'O';
+    if (xoWinner(g.board) || g.turn !== myMark || g.board[i]) return;
+    g.board[i] = myMark;
+    g.turn = (myMark === 'X') ? 'O' : 'X';
+    paintGame(w, gid);
+    try { await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|move|' + i }); } catch (e) {}
+  }
+  function startXO(w){
+    const gid = String(Date.now()).slice(-9);
+    const g = gameState(w, gid, S.me.id);
+    g.board = Array(9).fill(''); g.turn = 'X';
+    paintGame(w, gid);
+    try { rpc('tg_send', { p_token:S.token, p_to:w.peer, p_kind:'game', p_body:'xo|' + gid + '|start|' }); } catch (e) {}
   }
 
   async function send(w, kind){
