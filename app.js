@@ -178,8 +178,9 @@
     const av1 = $('#meAvatar'); if (av1) av1.textContent = (S.me.display || '?').trim().charAt(0);
     $('#statusSel').value = S.me.status === 'invisible' ? 'invisible' : (S.me.status || 'online');
     playLogin();
-    S.lastId = Number(localStorage.getItem(cursorKey()) || 0);
-    S.quiet = S.lastId === 0;
+    S.cursor = Number(localStorage.getItem(cursorKey()) || 0);
+    S.lastId = S.cursor;
+    S.quiet = S.cursor === 0;
     S.seen.clear();
     poll(); startPolling();
   }
@@ -205,10 +206,10 @@
   }
   async function quickSync(){
     try {
-      const r = await rpc('tg_since', { p_token:S.token, p_after:S.lastId || 0 });
+      const r = await rpc('tg_since', { p_token:S.token, p_after:S.cursor || 0 });
       if (!r || r.error || !r.messages || !r.messages.length) return;
-      r.messages.forEach(handleMsg);
-      localStorage.setItem(cursorKey(), String(S.lastId));
+      r.messages.forEach(m => { if (m.id > S.cursor) S.cursor = m.id; handleMsg(m); });
+      localStorage.setItem(cursorKey(), String(S.cursor));
     } catch (e) {}
   }
   async function rtPing(peerId){
@@ -234,7 +235,7 @@
   async function poll(){
     if (!S.token) return;
     try {
-      const r = await rpc('tg_poll', { p_token:S.token, p_since:S.lastId });
+      const r = await rpc('tg_poll', { p_token:S.token, p_since:S.cursor });
       if (!r || r.error === 'auth') { doLogout(true); return; }
       setNet(true);
       S.contacts = r.contacts || [];
@@ -243,8 +244,8 @@
       S.byId = {}; S.contacts.forEach(c => S.byId[c.id] = c);
       renderContacts(); updateReqBadge();
       S.wins.forEach(w => renderBanner(w));
-      (r.messages || []).forEach(handleMsg);
-      localStorage.setItem(cursorKey(), String(S.lastId));
+      (r.messages || []).forEach(m => { if (m.id > S.cursor) S.cursor = m.id; handleMsg(m); });
+      localStorage.setItem(cursorKey(), String(S.cursor));
       S.quiet = false;
     } catch (e) { setNet(false); }
   }
@@ -280,6 +281,8 @@
   /* ---------------- buddy list ---------------- */
   function renderContacts(){
     const box = $('#buddyList');
+    const keepScroll = box ? box.scrollTop : 0;
+    const focusedPeer = (function(){ const ids = Array.from(S.wins.keys()); return ids.length ? ids[ids.length - 1] : null; })();
     const on = S.contacts.filter(c => c.status !== 'offline');
     const off = S.contacts.filter(c => c.status === 'offline');
     const tri = '<svg class="tri" viewBox="0 0 9 9"><path d="M0 1h9L4.5 7z" fill="#000"/></svg>';
@@ -298,8 +301,10 @@
     };
     group('الأصحاب (متاح)', on); group('الأصحاب (أوفلاين)', off);
     box.innerHTML = rows.join('');
+    if (keepScroll) box.scrollTop = keepScroll;
+    if (focusedPeer) { const sel = box.querySelector('.buddy[data-id="' + focusedPeer + '"]'); if (sel) sel.classList.add('sel'); }
     box.querySelectorAll('.buddy').forEach(el => el.addEventListener('click', () => openWin(el.dataset.id)));
-    const oc = $('#onlineCount'); if (oc) oc.textContent = on.length + ' متاح';
+    const oc = $('#onlineCount'); if (oc) oc.textContent = '\u2066' + on.length + '\u2069 متاح';
     S.wins.forEach(w => { const c = S.byId[w.peer]; if (c) updateWinHeader(w, c); });
   }
 
@@ -469,8 +474,9 @@
       renderFoot(w, m.at);
       return;
     }
-    let body = esc(m.body);
-    body = emo(body)
+    const HEART = '\u0001';
+    let body = esc(String(m.body).split('<3').join(HEART));
+    body = emo(body).split(HEART).join(EMO['<3'])
       .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
       .replace(/__([^_]+)__/g, '<i>$1</i>')
       .replace(/\n/g, '<br>');
@@ -491,7 +497,11 @@
     w.input.value = '';
     try {
       const r = await rpc('tg_send', { p_token:S.token, p_to:w.peer, p_body:body || '', p_kind:kind });
-      if (!r || r.error) { toast('الرسالة مش اتبعتت'); return; }
+      if (!r || r.error) {
+        if (kind === 'msg' && !w.input.value) w.input.value = body;
+        toast('الرسالة مش اتبعتت — النص رجع في الخانة');
+        return;
+      }
       rtPing(w.peer);
       await poll();
     } catch (e) { toast('مشكلة في الاتصال'); }
@@ -550,7 +560,11 @@
       foot.appendChild(btn);
     });
     el.querySelector('[data-dlg-close]').addEventListener('click', close);
+    el.style.zIndex = 9000;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
     $('#imLayer').appendChild(el);
+    try { el.setAttribute('tabindex', '-1'); el.focus(); } catch (e) {}
     el.style.left = Math.max(8, Math.round((window.innerWidth - 380) / 2) - 20) + 'px';
     el.style.top  = Math.max(8, 70 + ($('#imLayer').querySelectorAll('.dlg-win').length - 1) * 16) + 'px';
     if (opts.onOpen) opts.onOpen(el, close);
@@ -628,13 +642,15 @@
             const ok = mk('button', 'btn primary', 'موافقة');
             const no = mk('button', 'btn', 'رفض');
             ok.addEventListener('click', async () => {
-              await rpc('tg_friend_accept', { p_token:S.token, p_from:rq.id });
+              const r = await rpc('tg_friend_accept', { p_token:S.token, p_from:rq.id });
+              if (r && r.error) { toast('الموافقة مش تمت'); poll(); return; }
               row.remove(); toast('بقيتوا أصحاب');
               if (!box.children.length) { el.querySelector('.dlg-body').innerHTML = '<p class="dlg-p">مفيش طلبات جديدة.</p>'; }
               poll();
             });
             no.addEventListener('click', async () => {
-              await rpc('tg_friend_decline', { p_token:S.token, p_from:rq.id });
+              const rd = await rpc('tg_friend_decline', { p_token:S.token, p_from:rq.id });
+              if (rd && rd.error) { toast('الرفض مش تم'); poll(); return; }
               row.remove(); toast('الطلب اترفض');
               if (!box.children.length) { el.querySelector('.dlg-body').innerHTML = '<p class="dlg-p">مفيش طلبات جديدة.</p>'; }
               poll();
@@ -736,7 +752,11 @@
             b.addEventListener('click', async () => {
               $('#statusSel').value = st;
               $('#meDot').className = 'dot ' + dotCls(st);
-              try { await rpc('tg_set_status', { p_token:S.token, p_status:st }); toast('حالتك بقت ' + STATUS[st]); poll(); } catch (e) { toast('مش عارف أغير الحالة'); }
+              try {
+                const rs = await rpc('tg_set_status', { p_token:S.token, p_status:st });
+                if (rs && rs.error) { toast('الحالة مش اتغيرت'); poll(); return; }
+                toast('حالتك بقت ' + STATUS[st]); poll();
+              } catch (e) { toast('مش عارف أغير الحالة'); }
               close();
             });
             box.appendChild(b);

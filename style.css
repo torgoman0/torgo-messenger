@@ -240,3 +240,13 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
   border-top:1px solid #c8c8c8;background:#f7f7f7;color:#555;
   font-size:11px;padding:4px 8px;min-height:20px;
 }
+
+/* --- status bar connection chip: real button, no browser chrome --- */
+.statusbar .conn{
+  appearance:none;-webkit-appearance:none;
+  background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;height:100%;
+}
+.statusbar .conn:focus-visible{outline:1px dotted #1a4fa0;outline-offset:1px;}
+.statusbar .conn-dot{width:8px;height:8px;border-radius:50%;background:#2fa84f;display:inline-block;}
+.statusbar .conn-dot.bad{background:#c62828;}
