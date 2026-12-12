@@ -161,7 +161,8 @@
       const s = await rpc('tg_salt', { p_username:user });
       if (!s || s.error) { err.textContent = 'مفيش حساب بالاسم ده'; return; }
       const { hash } = await pbkdf2(pass, s.salt, s.iter);
-      const r = await rpc('tg_login', { p_username:user, p_hash:hash, p_status:$('#loginStatus').value });
+      const r = await rpc('tg_login', { p_username:user, p_hash:hash, p_status:$('#loginStatus').value,
+        p_remember: !$('#rememberMe') || $('#rememberMe').checked });
       if (!r || r.error) { err.textContent = r && r.error === 'bad_password' ? 'كلمة السر غلط' : 'مش عارف أدخّلك، جرّب تاني'; return; }
       startSession(r);
     } catch (ex) {
@@ -252,7 +253,7 @@
       if (!RT.client) RT.client = window.supabase.createClient(cfg.supabaseUrl, cfg.anonKey);
       window.__rt = RT;
       if (RT.channel) { try { RT.client.removeChannel(RT.channel); } catch (e) {} }
-      RT.channel = RT.client.channel('tg:' + S.me.id)
+      RT.channel = RT.client.channel('tg:' + (S.me.rt || S.me.id))
         .on('broadcast', { event: 'ping' }, () => { quickSync(); poll(); })
         .subscribe((status) => {
           window.__rtStatus = status;
@@ -275,10 +276,12 @@
     const cfg = window.TORGO_CONFIG || {};
     if (!cfg.supabaseUrl || !cfg.anonKey || !peerId) return;
     try {
+      const peer = S.byId[peerId];
+      const topic = 'tg:' + ((peer && peer.rt) || peerId);
       await fetch(cfg.supabaseUrl + '/realtime/v1/api/broadcast', {
         method: 'POST',
         headers: { 'Content-Type':'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
-        body: JSON.stringify({ messages: [{ topic: 'tg:' + peerId, event: 'ping', payload: { from: S.me ? S.me.id : null } }] })
+        body: JSON.stringify({ messages: [{ topic: topic, event: 'ping', payload: { from: S.me ? S.me.id : null } }] })
       });
     } catch (e) {}
   }
@@ -921,6 +924,11 @@
 
   /* ---------------- boot ---------------- */
   (function boot(){
+    /* مش بنسمح إن حد يحطّنا جوه فريم ويخدع المستخدم */
+    try {
+      if (window.top !== window.self) { window.top.location.replace(window.self.location.href); return; }
+    } catch (e) { document.documentElement.innerHTML = ''; return; }
+
     const saved = readSession();
     if (saved && saved.token) {
       try {
