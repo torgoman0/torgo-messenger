@@ -689,18 +689,19 @@
     document.querySelectorAll('.buddy.sel').forEach(b => b.classList.remove('sel'));
   }
   function paintAvatar(w){
-    const c = S.byId[w.peer]; const av = avatarOf(c);
-    if (av) {
+    const c = S.byId[w.peer];
+    if (c && c.avatar) fetchMedia(c.avatar).then(url => {
+      if (!url) return;
       const pf = w.el.querySelector('.pres-face');
-      if (pf) { pf.style.backgroundImage = 'url("' + av + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
+      if (pf) { pf.style.backgroundImage = 'url("' + url + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
       const tm = w.el.querySelector('.tb-mark');
-      if (tm) { tm.style.backgroundImage = 'url("' + av + '")'; tm.style.backgroundSize = 'cover'; }
-    }
-    const mine = S.me && AV[S.me.id];
-    if (mine) {
+      if (tm) { tm.style.backgroundImage = 'url("' + url + '")'; tm.style.backgroundSize = 'cover'; }
+    });
+    if (S.me && S.me.avatar) fetchMedia(S.me.avatar).then(url => {
+      if (!url) return;
       const rail = w.el.querySelector('.im-rail');
-      if (rail) { rail.style.backgroundImage = 'url("' + mine + '")'; rail.style.backgroundSize = 'cover'; rail.style.backgroundPosition = 'center'; }
-    }
+      if (rail) { rail.style.backgroundImage = 'url("' + url + '")'; rail.style.backgroundSize = 'cover'; rail.style.backgroundPosition = 'center'; }
+    });
   }
 
   function updateWinHeader(w, c){
