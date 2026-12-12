@@ -1,0 +1,490 @@
+/* ==========================================================================
+   TorGo Messenger — classic skin kit (Yahoo Messenger 8.x / 10.x look)
+   Drop-in stylesheet. Self-contained: no image files are referenced, every
+   glyph is an inline SVG data URI, so it works from any path.
+   Load it AFTER style.css, or replace the classic blocks in style.css with it.
+   Logical properties (inset-inline / margin-inline) are used throughout, so
+   the same file works in the app's RTL layout and in an LTR page.
+   ========================================================================== */
+
+:root{
+  /* violet window chrome (8.x = light lavender, 10.x/sign-in = deeper) */
+  --tg-vio-1:#D1CDF9; --tg-vio-2:#A2A0D4; --tg-vio-3:#C0B4EE;
+  --tg-vio-deep-1:#B990E0; --tg-vio-deep-2:#8A5CCC; --tg-vio-deep-3:#A87DE0;
+  /* surfaces */
+  --tg-face:#ECE9D8;        /* menu bars, dialog face (XP dialog colour) */
+  --tg-strip:#F4F5EF;       /* 8.x toolbar / banner / emoticon strip / footer */
+  --tg-paper:#FFFFFF;       /* transcript, inputs */
+  --tg-signin:#F8F8EF;      /* sign-in window body */
+  /* lines */
+  --tg-edge:#6A6580;        /* hard window outline */
+  --tg-bevel-hi:#FFFFFF; --tg-bevel-lo:#8A8A80;
+  /* ink */
+  --tg-ink:#000000; --tg-ink-soft:#3A3A3A; --tg-ink-mute:#7A7A7A;
+  --tg-own:#0000C0;         /* your own nickname in the transcript */
+  --tg-other:#8B0000;       /* the other person's nickname */
+  --tg-link:#2F7F8F;
+  --tg-blue:#2A5DB0;        /* banner sentence */
+  --tg-font:Tahoma,"Segoe UI","Noto Sans Arabic",Arial,sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   1. Window frame — square corners, 1px hard outline, 1px light inner bevel
+   -------------------------------------------------------------------------- */
+.win{
+  position:absolute; background:var(--tg-face); color:var(--tg-ink);
+  border:1px solid var(--tg-edge); border-radius:0;
+  box-shadow:2px 2px 7px rgba(0,0,0,.30);
+  overflow:hidden;
+  font:11px/1.45 var(--tg-font);
+}
+/* inner light edge on the body, not under the title bar */
+.win > .win-body, .win > .buddy-list, .win > .menubar{border-inline:1px solid var(--tg-bevel-hi)}
+
+/* title bar ---------------------------------------------------------------- */
+.titlebar{
+  height:26px; display:flex; align-items:center; justify-content:space-between;
+  gap:6px; padding:0 2px 0 6px;
+  background:linear-gradient(180deg,var(--tg-vio-1) 0%,var(--tg-vio-2) 62%,var(--tg-vio-3) 100%);
+  border-bottom:1px solid #8E8AB0;
+  color:#fff; font:bold 11px/1 var(--tg-font);
+  user-select:none; cursor:move;
+}
+/* deeper violet, for the 10.x window and the sign-in window */
+.win--10 > .titlebar, .win--deep > .titlebar{
+  background:linear-gradient(180deg,var(--tg-vio-deep-1) 0%,var(--tg-vio-deep-2) 55%,var(--tg-vio-deep-3) 100%);
+  border-bottom:1px solid #6B4AA8;
+}
+.tb-left{display:flex; align-items:center; gap:5px; min-width:0; overflow:hidden; white-space:nowrap}
+.tb-title{
+  overflow:hidden; text-overflow:ellipsis; letter-spacing:.1px;
+  text-shadow:1px 1px 0 rgba(58,43,94,.65);
+}
+.win--10 > .titlebar .tb-title{text-shadow:1px 1px 0 rgba(40,20,70,.75)}
+.peer-status{font-weight:normal; font-size:10px; opacity:.85; margin-inline-start:4px}
+/* the small mark at the left of the title bar: our own bubble, 16px */
+.logo-badge{
+  width:16px; height:16px; flex:0 0 auto; border:0; background:none; padding:0;
+  display:inline-block; border-radius:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 8h48a7 7 0 0 1 7 7v24a7 7 0 0 1-7 7H36L20 58V46H8a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z' fill='%23FFCC00' stroke='%238A6D00' stroke-width='4'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%232B2B2B'/%3E%3Ccircle cx='42' cy='26' r='4' fill='%232B2B2B'/%3E%3Cpath d='M19 35c4.6 5.4 21.4 5.4 26 0' stroke='%232B2B2B' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size:16px 16px; background-repeat:no-repeat; background-position:center;
+  color:transparent; overflow:hidden; text-indent:-99px;
+}
+
+/* window buttons: one shared 21x21 raised XP button, grey face, dark glyph */
+.tb-btns{display:flex; align-items:center; gap:2px; flex:0 0 auto}
+.tb-btn, .tb-btns > i, .tb-btns > button{
+  position:relative; width:21px; height:21px; padding:0; margin:0; flex:0 0 auto;
+  display:inline-block; border:1px solid #7C7A6E; border-radius:2px;
+  background:linear-gradient(180deg,#FDFDFB 0%,#EFEEE8 45%,#DCDBD3 55%,#E9E8E1 100%);
+  box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #B9B7AB;
+  cursor:pointer; font:0/0 a; color:transparent; overflow:hidden; text-indent:-99px;
+}
+.tb-btn::after, .tb-btns > i::after, .tb-btns > button::after{
+  content:""; position:absolute; inset:0;
+  background-repeat:no-repeat; background-position:center; background-size:12px 12px;
+}
+.tb-btn:hover, .tb-btns > button:hover{background:linear-gradient(180deg,#FFFDF2 0%,#F8F3DC 45%,#E9E1C4 55%,#F5EFDA 100%)}
+.tb-btn:active, .tb-btns > button:active{box-shadow:inset 1px 1px 0 #B9B7AB, inset -1px -1px 0 #fff}
+.tb-btns > i{cursor:default}
+.tb-min::after, .tb-btn--min::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 8.5h7' stroke='%23201F1B' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.tb-max::after, .tb-btn--max::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2.6' y='2.6' width='6.8' height='6.8' fill='none' stroke='%23201F1B' stroke-width='1.3'/%3E%3C/svg%3E")}
+.tb-restore::after, .tb-btn--restore::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1.8' y='4.2' width='6' height='6' fill='none' stroke='%23201F1B' stroke-width='1.2'/%3E%3Cpath d='M4.2 4.2V2.4h6v6h-1.8' fill='none' stroke='%23201F1B' stroke-width='1.2'/%3E%3C/svg%3E")}
+.tb-x::after, .tb-x-static::after, .tb-btn--close::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.8 2.8l6.4 6.4M9.2 2.8L2.8 9.2' stroke='%23201F1B' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.tb-x:hover, .tb-btn--close:hover{background:linear-gradient(180deg,#FBE3DE 0%,#F3C9C1 45%,#E3A79B 55%,#F6D7D0 100%); border-color:#A2503F}
+.tb-x:hover::after, .tb-btn--close:hover::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.8 2.8l6.4 6.4M9.2 2.8L2.8 9.2' stroke='%23A01E0C' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.tb-x-static{opacity:.8; cursor:default}
+
+/* menu row ---------------------------------------------------------------- */
+.menubar{
+  height:18px; display:flex; align-items:center; gap:2px; padding:0 4px;
+  background:var(--tg-face); border-bottom:1px solid #B8B4A8;
+  font:11px/18px var(--tg-font); color:var(--tg-ink);
+}
+.menubar .mi{padding:0 5px; cursor:default; white-space:nowrap}
+.menubar .mi u{text-decoration:underline}
+.menubar .mi:hover{background:#B39CE3; color:#fff}
+/* search field at the far end of the menu row (optional) */
+.im-search{
+  margin-inline-start:auto; display:flex; align-items:center; gap:3px;
+  width:150px; height:16px; padding:0 4px 0 3px;
+  background:#fff; border:1px solid #B7B7AE;
+  box-shadow:inset 1px 1px 0 #E2E2DA; color:var(--tg-ink-mute); font:11px/16px var(--tg-font);
+}
+.im-search input{border:0; outline:0; width:100%; font:11px var(--tg-font); color:var(--tg-ink);
+  background:none; padding:0; height:14px}
+.im-search .mag{width:12px; height:12px; flex:0 0 auto;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.4' fill='none' stroke='%238F8F8F' stroke-width='1.6'/%3E%3Cpath d='M10.3 10.3L14 14' stroke='%238F8F8F' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat}
+
+/* --------------------------------------------------------------------------
+   2. Big toolbar (73px) — 32px glossy icons + 11px labels
+   -------------------------------------------------------------------------- */
+.bigtoolbar, .im-bigtoolbar{
+  height:73px; display:flex; align-items:center; gap:2px;
+  padding:2px 4px; background:var(--tg-strip);
+  border-bottom:1px solid #D6D7CF;
+}
+.bigbtn, .im-bigbtn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1px; min-width:56px; height:66px; padding:2px 4px;
+  background:none; border:1px solid transparent; border-radius:2px;
+  font:11px/1.1 var(--tg-font); color:var(--tg-ink-soft); cursor:pointer;
+}
+.bigbtn svg, .im-bigbtn svg{width:32px; height:32px; display:block}
+.bigbtn span, .im-bigbtn span{margin-top:2px; white-space:nowrap}
+.bigbtn:hover, .im-bigbtn:hover{border-color:#C3B8E8; background:#F0EDFA}
+.bigbtn:active, .im-bigbtn:active{background:#E4DFF6; border-color:#A99BD8}
+.bigbtn:disabled, .im-bigbtn:disabled{opacity:.5; cursor:default}
+/* the Call control: a white pill with the phone badge and a dropdown segment */
+.tb-pill{
+  display:inline-flex; align-items:center; height:34px; margin-inline-end:4px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F7F6FC 48%,#EDEBF6 52%,#FBFAFE 100%);
+  border:1px solid #C6C2DA; border-radius:17px;
+  box-shadow:inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,.08);
+  padding:0 2px; cursor:pointer; font:12px/1 var(--tg-font); color:var(--tg-ink-soft);
+}
+.tb-pill .ph{width:26px; height:26px; margin-inline-end:6px}
+.tb-pill .lbl{padding-inline-end:8px}
+.tb-pill .seg{
+  display:flex; align-items:center; justify-content:center; width:18px; height:26px;
+  margin-inline-start:2px; border-inline-start:1px solid #D3D0E2;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%233A3A3A'/%3E%3C/svg%3E") center/10px no-repeat;
+}
+.tb-pill:hover{border-color:#B0A6D8; background:linear-gradient(180deg,#FFFFFF,#F2EFFC 48%,#E6E1F6 52%,#F8F6FE 100%)}
+.tb-chevron{
+  margin-inline-start:auto; width:22px; height:22px; padding:0; border:1px solid transparent;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 12l6 4-6 4M17 12l6 4-6 4' stroke='%232B2B2B' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
+  cursor:pointer;
+}
+.tb-chevron:hover{background-color:#E9E5F8; border-color:#C3B8E8}
+/* small dropdown arrow next to an icon inside a toolbar button */
+.bigbtn.has-menu, .im-bigbtn.has-menu{position:relative}
+.bigbtn.has-menu::after, .im-bigbtn.has-menu::after{
+  content:""; position:absolute; inset-inline-end:6px; top:24px; width:7px; height:7px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%233A3A3A'/%3E%3C/svg%3E") center/7px no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   3. Presence banner (8.x only) — grey strip, blue sentence, Add / Ignore
+   -------------------------------------------------------------------------- */
+.im-banner, .presence-strip{
+  height:24px; display:flex; align-items:center; gap:6px; padding:0 6px;
+  background:var(--tg-strip); border-bottom:1px solid #E1E2DA;
+  font:11px/24px var(--tg-font); color:var(--tg-blue);
+}
+.im-banner .st-icon, .presence-strip .st-icon{width:16px; height:16px; flex:0 0 auto}
+.im-banner .st-text, .presence-strip .st-text{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.im-banner .st-actions, .presence-strip .st-actions{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+.im-banner .st-btn, .presence-strip .st-btn{
+  display:inline-flex; align-items:center; gap:3px; padding:0; border:0; background:none;
+  font:11px/1 var(--tg-font); color:var(--tg-ink); cursor:pointer;
+}
+.im-banner .st-btn svg, .presence-strip .st-btn svg{width:16px; height:16px}
+.im-banner .st-btn:hover span, .presence-strip .st-btn:hover span{text-decoration:underline}
+
+/* --------------------------------------------------------------------------
+   4. Transcript — sunken bevel, classic 16px scrollbar, bold coloured names
+   -------------------------------------------------------------------------- */
+.im-transcript{
+  flex:1; min-height:0; margin:3px; padding:4px 6px;
+  background:var(--tg-paper); color:var(--tg-ink);
+  font:11px/16px var(--tg-font);
+  border:1px solid #404040;
+  box-shadow:inset 1px 1px 0 #808080, inset 2px 2px 0 #fff;
+  overflow-y:auto; overflow-x:hidden; word-wrap:break-word; overflow-wrap:anywhere;
+}
+.im-transcript .line{margin:0 0 2px}
+.im-transcript .n{font-weight:700}
+.im-transcript .n.own{color:var(--tg-own)}
+.im-transcript .n.other{color:var(--tg-other)}
+/* timestamps are not on the line in the reference; show them on hover only */
+.im-transcript .t{display:none; color:var(--tg-ink-mute); font:10px var(--tg-font); margin-inline-end:4px}
+.im-transcript .line:hover .t{display:inline}
+.im-transcript .sys{
+  display:block; text-align:center; color:#8A8A8A; background:none; border:0;
+  font:11px/16px var(--tg-font); padding:2px 0;
+}
+.im-transcript .buzzline{color:#B12B1C; font-weight:700}
+.im-transcript .emo, .im-transcript img.emo{width:16px; height:16px; vertical-align:-3px; margin:0 1px}
+
+/* classic 16px scrollbar with arrow buttons */
+.im-transcript, .buddy-list, .dlg-body{scrollbar-width:auto; scrollbar-color:#D8D6CB #F1F1E8}
+.im-transcript::-webkit-scrollbar, .buddy-list::-webkit-scrollbar, .dlg-body::-webkit-scrollbar{width:16px; height:16px}
+.im-transcript::-webkit-scrollbar-track, .buddy-list::-webkit-scrollbar-track, .dlg-body::-webkit-scrollbar-track{
+  background:#F1F1E8; box-shadow:inset 1px 0 0 #C8C6BA;
+}
+.im-transcript::-webkit-scrollbar-thumb, .buddy-list::-webkit-scrollbar-thumb, .dlg-body::-webkit-scrollbar-thumb{
+  background:linear-gradient(90deg,#FFFFFF 0%,#EFEFE8 40%,#D6D4C9 100%);
+  border:1px solid #9A988C; border-radius:0; min-height:24px;
+}
+.im-transcript::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#FFFFFF,#E8E6DC 40%,#C9C7BB)}
+.im-transcript::-webkit-scrollbar-button:single-button,
+.buddy-list::-webkit-scrollbar-button:single-button,
+.dlg-body::-webkit-scrollbar-button:single-button{
+  display:block; height:16px; width:16px; background-color:#EDEDE4;
+  border:1px solid #9A988C;
+  background-repeat:no-repeat; background-position:center;
+}
+.im-transcript::-webkit-scrollbar-button:single-button:vertical:decrement,
+.buddy-list::-webkit-scrollbar-button:single-button:vertical:decrement,
+.dlg-body::-webkit-scrollbar-button:single-button:vertical:decrement{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 10l4.5-4 4.5 4z' fill='%23343434'/%3E%3C/svg%3E");
+}
+.im-transcript::-webkit-scrollbar-button:single-button:vertical:increment,
+.buddy-list::-webkit-scrollbar-button:single-button:vertical:increment,
+.dlg-body::-webkit-scrollbar-button:single-button:vertical:increment{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4 4.5-4z' fill='%23343434'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   5. Emoticon / formatting row (28px)
+   -------------------------------------------------------------------------- */
+.im-emorow, .im-toolbar{
+  height:28px; display:flex; align-items:center; gap:3px; padding:0 5px;
+  background:var(--tg-strip); border-top:1px solid #FFF; border-bottom:1px solid #E1E2DA;
+}
+.im-emorow .emo-btn, .im-toolbar .smile, .im-toolbar .fmt{
+  width:24px; height:24px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+  background:none; border:1px solid transparent; border-radius:2px; cursor:pointer;
+}
+.im-emorow .emo-btn svg, .im-toolbar .smile svg{width:18px; height:18px; display:block}
+.im-toolbar .fmt{font:bold 11px var(--tg-font); color:var(--tg-ink-soft)}
+.im-emorow .emo-btn:hover, .im-toolbar .smile:hover, .im-toolbar .fmt:hover{
+  border-color:#C3B8E8; background:#F0EDFA;
+}
+.im-emorow .emo-btn:active, .im-toolbar .smile:active, .im-toolbar .fmt:active{background:#E4DFF6}
+.im-emorow .emo-btn.has-menu, .im-toolbar .smile.has-menu{position:relative; padding-inline-end:6px}
+.im-emorow .emo-btn.has-menu::after{
+  content:""; position:absolute; inset-inline-end:0; bottom:1px; width:6px; height:6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%23555'/%3E%3C/svg%3E") center/6px no-repeat;
+}
+.im-emorow .sep, .im-toolbar .sep{flex:1}
+/* IMVironment button: green bubble + label, with a divider */
+.imv-btn{
+  display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px 0 4px;
+  background:linear-gradient(180deg,#FDFDFB,#EFEEE7); border:1px solid #C9C7BC; border-radius:2px;
+  font:11px/1 var(--tg-font); color:var(--tg-ink); cursor:pointer;
+}
+.imv-btn svg{width:18px; height:18px}
+.imv-btn:hover{border-color:#A99BD8; background:linear-gradient(180deg,#FFFFFF,#F2EFFC)}
+.imv-btn:active{background:#E7E2F7}
+/* block-user / buddy-card button at the far end of the row */
+.im-emorow .buddy-btn, .im-toolbar .buddy-btn{
+  width:22px; height:22px; padding:0; border:1px solid transparent; background:none; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.im-emorow .buddy-btn svg{width:16px; height:16px}
+.im-emorow .buddy-btn:hover{border-color:#C3B8E8; background:#F0EDFA}
+
+/* --------------------------------------------------------------------------
+   6. Composer: sunken box, Send button, "Change display image" box
+   -------------------------------------------------------------------------- */
+.im-compose{
+  display:flex; align-items:stretch; gap:5px; padding:3px 5px 4px;
+  background:var(--tg-strip); border-top:1px solid #E1E2DA;
+}
+.im-input{
+  flex:1; min-width:0; height:62px; resize:none; padding:3px 5px;
+  font:11px/15px var(--tg-font); color:var(--tg-ink); background:var(--tg-paper);
+  border:1px solid #404040;
+  box-shadow:inset 1px 1px 0 #808080, inset 2px 2px 0 #fff;
+}
+.im-input::placeholder{color:#9A9A9A}
+.im-actions{display:flex; flex-direction:column; justify-content:flex-start; gap:4px; flex:0 0 auto}
+.btn{
+  font:11px var(--tg-font); color:var(--tg-ink); padding:3px 10px; min-height:22px;
+  border:1px solid #7C7A6E; border-radius:2px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F1F0EA 45%,#DEDDD5 55%,#EDECE5 100%);
+  box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #C4C2B6;
+  cursor:pointer;
+}
+.btn:hover{border-color:#8E7FC4; background:linear-gradient(180deg,#FFFFFF,#F4F1FE 45%,#E4DEF8 55%,#F3F0FD 100%)}
+.btn:active{box-shadow:inset 1px 1px 0 #C4C2B6; padding-top:4px}
+.btn[disabled]{color:#8A8A8A; box-shadow:none}
+/* Send: 52x32 with its own dropdown segment, as in the reference */
+.btn.send, .btn--send{
+  width:56px; height:32px; padding:0; font-size:11px;
+}
+/* "Change display image" — dashed box with a silhouette and a chevron */
+.display-img{
+  flex:0 0 auto; width:110px; height:80px; padding:0; position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  background:#F7F7F2; border:1px dashed #BDBDB2; cursor:pointer;
+  font:10px/1.2 var(--tg-font); color:#8A8A8A; text-align:center;
+}
+.display-img .ph{width:30px; height:30px; opacity:.75}
+.display-img .chev{
+  position:absolute; inset-inline-end:0; bottom:0; width:16px; height:14px;
+  background:#EFEEE7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z' fill='%233A3A3A'/%3E%3C/svg%3E") center/8px no-repeat;
+  border-inline-start:1px solid #C9C7BC; border-top:1px solid #C9C7BC;
+}
+.display-img:hover{border-color:#A99BD8; background:#F5F2FE}
+
+/* footer line + resize grip ------------------------------------------------- */
+.im-footer{
+  height:20px; display:flex; align-items:center; padding:0 6px;
+  background:var(--tg-strip); border-top:1px solid #E1E2DA;
+  font:11px/20px var(--tg-font); color:var(--tg-ink-soft);
+  position:relative;
+}
+.im-footer::after{
+  content:""; position:absolute; inset-inline-end:1px; bottom:1px; width:12px; height:12px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 9L9 15M15 12l-3 3M15 6L6 15' stroke='%239A9A9A' stroke-width='1.1' fill='none'/%3E%3C/svg%3E") center/12px no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   7. Buddy list window
+   -------------------------------------------------------------------------- */
+.buddy-win{width:253px; height:430px}
+.buddy-list{background:#FFFDF7; overflow-y:auto}
+.grp{display:flex; align-items:center; gap:4px; height:16px; padding:0 4px;
+  font:bold 11px/16px var(--tg-font); color:var(--tg-ink); cursor:default}
+.grp .tri{width:9px; height:9px; flex:0 0 auto}
+.grp .cnt{margin-inline-start:6px; font:10px/16px var(--tg-font); color:#7A7A70}
+.buddy{display:flex; align-items:center; gap:5px; height:16px; padding:0 4px; padding-inline-start:16px;
+  cursor:pointer; font:11px/16px var(--tg-font); color:var(--tg-ink)}
+.buddy:hover{background:#EFEBFA}
+.buddy.sel{background:#8A5CCC; color:#fff}
+.buddy.sel .nm small{color:#EDE6FB}
+.buddy .face{width:16px; height:16px; flex:0 0 auto}
+.buddy .nm{overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.buddy .nm small{font:10px var(--tg-font); color:#6B6B6B}
+.buddy.unread .nm{font-weight:bold; color:#B12B1C}
+.buddy.sel.unread .nm{color:#fff}
+.buddy .badge{background:#E23B2E; color:#fff; font:9px/12px var(--tg-font); border-radius:6px; padding:0 4px; margin-inline-start:auto}
+.buddy.off .nm{color:#7A7A7A}
+.empty{padding:8px 10px; font:10px var(--tg-font); color:#7A7A7A}
+
+/* status selector row */
+.status-row{
+  display:flex; align-items:center; gap:5px; height:26px; padding:0 5px;
+  background:var(--tg-face); border-top:1px solid #B8B4A8;
+}
+.status-lbl{font:11px var(--tg-font)}
+.status-combo, .status-sel{
+  height:22px; min-width:110px; font:11px var(--tg-font); color:var(--tg-ink); background:#fff;
+  border:1px solid #7C7A6E; box-shadow:inset 1px 1px 0 #B9B7AB; border-radius:0; padding:0 2px;
+}
+.me-mini{display:flex; align-items:center; gap:4px; margin-inline-start:auto;
+  font:10px var(--tg-font); color:#333; max-width:96px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 auto; border:1px solid rgba(0,0,0,.35)}
+.dot.online{background:#3AC13A} .dot.busy{background:#D0342C} .dot.away{background:#E8A600}
+.dot.invisible{background:#9A9A9A} .dot.offline{background:#B9B3A8}
+
+/* small toolbar + status bar */
+.smalltoolbar{
+  display:flex; align-items:center; gap:3px; height:34px; padding:0 4px;
+  background:var(--tg-face); border-top:1px solid #FFF;
+}
+.sbtn{width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+  background:none; border:1px solid transparent; border-radius:2px; cursor:pointer; padding:0; position:relative}
+.sbtn svg{width:20px; height:20px; display:block}
+.sbtn:hover{border-color:#C3B8E8; background:#F0EDFA}
+.sbtn:active{background:#E4DFF6}
+.sbtn:disabled{opacity:.5; cursor:default}
+.statusbar{
+  display:flex; align-items:center; justify-content:space-between; height:18px; padding:0 5px;
+  background:var(--tg-face); border-top:1px solid #FFF; font:10px var(--tg-font); color:#333;
+}
+.conn{display:flex; align-items:center; gap:4px; border:0; background:none; padding:0; cursor:pointer;
+  font:10px var(--tg-font); color:#333}
+.conn-dot{width:8px; height:8px; border-radius:50%; background:#3AC13A; border:1px solid #1D7A1D}
+.conn-dot.bad{background:#D0342C; border-color:#7A1A12}
+
+/* --------------------------------------------------------------------------
+   8. Sign-in window
+   -------------------------------------------------------------------------- */
+.login-win{width:360px; height:auto}
+.login-body{background:var(--tg-signin); padding:0 0 14px}
+/* the menu row sits on the violet gradient in the reference */
+.login-win .menubar{
+  background:linear-gradient(180deg,#B0A6E6 0%,#9C90D6 100%);
+  border-bottom:1px solid #7A6CB4; color:#F2EEFF;
+}
+.login-win .menubar .mi:hover{background:#7A5BC0; color:#fff}
+.logo-block{text-align:center; padding:16px 0 4px}
+.logo-block .logo-mark{width:76px; height:76px; display:inline-block}
+.wordmark{font:bold 19px/1.2 var(--tg-font); color:#5B3FA8; letter-spacing:.2px; margin-top:6px}
+.wordmark em{font-style:normal; font-weight:normal; font-size:12px; color:#8A5CCC; margin-inline-start:5px}
+.tagline{font:11px var(--tg-font); color:#77776E; margin-top:3px}
+
+.login-win form{width:210px; margin:6px auto 0}
+.login-win label{display:block; font:12px/1.5 var(--tg-font); color:var(--tg-ink); margin:8px 0 3px}
+.login-win label:first-child{margin-top:0}
+.login-win input[type=text], .login-win input[type=password]{
+  width:100%; height:22px; padding:2px 4px; margin:0 0 2px;
+  font:11px var(--tg-font); color:var(--tg-ink); background:#fff;
+  border:1px solid #7C7A6E; box-shadow:inset 1px 1px 0 #B9B7AB, inset -1px -1px 0 #fff; border-radius:0;
+}
+.login-win input[type=text]:focus, .login-win input[type=password]:focus{outline:1px dotted #5B3FA8; outline-offset:1px}
+.login-win .chk-stack{margin:12px 0 0; display:flex; flex-direction:column; gap:4px}
+.login-win .chk{display:flex; align-items:center; gap:5px; margin:0; font:11px var(--tg-font); color:var(--tg-ink)}
+.login-win .chk input[type=checkbox]{
+  width:13px; height:13px; margin:0; flex:0 0 auto; appearance:none;
+  background:#fff; border:1px solid #7C7A6E; box-shadow:inset 1px 1px 0 #B9B7AB; border-radius:0; position:relative;
+}
+.login-win .chk input[type=checkbox]:checked::after{
+  content:""; position:absolute; inset:1px; background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4l2.6 2.8L10 3.4' stroke='%23222' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;
+}
+.login-win .chk.is-disabled{color:#9A9A90}
+/* narrow centred XP button, violet tinted */
+.btn.signin, .btn--signin{
+  display:block; width:96px; height:24px; margin:14px auto 0; padding:0;
+  font:11px var(--tg-font); color:#2A1B4E;
+  background:linear-gradient(180deg,#FBFAFE 0%,#EDE7FB 45%,#D8CBF3 55%,#EFE9FB 100%);
+  border:1px solid #7A5BC0; border-radius:3px;
+  box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #B7A6DE;
+}
+.btn.signin:hover{background:linear-gradient(180deg,#FFFFFF,#F4EFFD 45%,#E2D8F7 55%,#F6F1FD 100%)}
+.lang-row{width:210px; margin:14px auto 0}
+.lang-row label{display:block; font:12px var(--tg-font); margin:0 0 3px}
+.lang-row select{width:100%; height:22px; font:11px var(--tg-font); border:1px solid #7C7A6E;
+  box-shadow:inset 1px 1px 0 #B9B7AB; background:#fff; border-radius:0}
+.login-foot{
+  width:210px; margin:20px auto 0; padding:0; border:0;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font:11px var(--tg-font);
+}
+.login-foot a{color:var(--tg-link); text-decoration:none}
+.login-foot a:hover{text-decoration:underline}
+.login-foot .secure{color:#8A8A80; font-size:10px}
+.login-win .err{color:#B12B1C; font:10px var(--tg-font); min-height:12px; margin:6px 0 0; text-align:center}
+
+/* --------------------------------------------------------------------------
+   9. Dialogs — same chrome language
+   -------------------------------------------------------------------------- */
+.dlg-win{width:380px; height:auto; max-height:80vh; display:flex; flex-direction:column}
+.dlg-body{padding:10px 12px; overflow:auto; background:var(--tg-face); font:11px/1.6 var(--tg-font)}
+.dlg-foot{display:flex; justify-content:flex-end; gap:6px; padding:8px 10px; border-top:1px solid #B8B4A8; background:var(--tg-face)}
+
+/* --------------------------------------------------------------------------
+   10. IM window container
+   -------------------------------------------------------------------------- */
+.im-win{width:470px; height:400px; display:flex; flex-direction:column}
+/* 10.x variant: no banner strip, avatar column on the inline-start side */
+.im-win.win--10 .im-banner{display:none}
+.im-avatar-col{
+  flex:0 0 92px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px;
+  background:linear-gradient(90deg,#EFEFEA,#E4E4DE); border-inline-start:1px solid #C8C6BA;
+}
+.im-avatar-col .av{width:80px; height:80px; border:1px solid #A9A79B; background:#fff}
+.im-avatar-col .thumb{width:64px; height:64px; margin-top:auto; border:1px solid #A9A79B}
+.im-body-row{flex:1; min-height:0; display:flex}
+
+/* --------------------------------------------------------------------------
+   11. Phone: keep the classic look, give it room
+   -------------------------------------------------------------------------- */
+@media (max-width:760px){
+  .im-bigtoolbar, .bigtoolbar{height:64px}
+  .bigbtn, .im-bigbtn{min-width:50px; height:58px}
+  .bigbtn svg, .im-bigbtn svg{width:28px; height:28px}
+  .im-transcript{font-size:13px; line-height:18px}
+  .im-transcript .emo{width:18px; height:18px}
+  .im-input{height:70px; font-size:14px; line-height:19px}
+  .btn.send{width:64px; height:36px; font-size:13px}
+  .display-img{display:none}
+  .im-footer{font-size:10px}
+  .login-win{width:calc(100% - 20px); max-width:360px}
+  .win{border-radius:0}
+}
