@@ -207,7 +207,6 @@
     try {
       const r = await rpc('tg_since', { p_token:S.token, p_after:S.lastId || 0 });
       if (!r || r.error || !r.messages || !r.messages.length) return;
-      S.quiet = true;
       r.messages.forEach(handleMsg);
       localStorage.setItem(cursorKey(), String(S.lastId));
     } catch (e) {}
