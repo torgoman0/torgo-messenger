@@ -26,3 +26,16 @@
 }
 .im-win .im-smilepop .smile:hover{border-color:#9db4e6; background:#e8eefb}
 .im-win .im-smilepop .smile svg{width:20px; height:20px; display:block}
+
+/* ---------- resize handles: 8 directions, thin enough to clear the scrollbars ---------- */
+.win .rz{position:absolute; z-index:30}
+.win .rz-n{top:0; inset-inline:10px; height:4px; cursor:ns-resize}
+.win .rz-s{bottom:0; inset-inline:10px; height:4px; cursor:ns-resize}
+.win .rz-e{inset-inline-end:0; top:10px; bottom:10px; width:4px; cursor:ew-resize}
+.win .rz-w{inset-inline-start:0; top:10px; bottom:10px; width:4px; cursor:ew-resize}
+.win .rz-ne{top:0; inset-inline-end:0; width:11px; height:11px; cursor:nesw-resize}
+.win .rz-nw{top:0; inset-inline-start:0; width:11px; height:11px; cursor:nwse-resize}
+.win .rz-se{bottom:0; inset-inline-end:0; width:11px; height:11px; cursor:nwse-resize}
+.win .rz-sw{bottom:0; inset-inline-start:0; width:11px; height:11px; cursor:nesw-resize}
+body.tg-resizing, body.tg-resizing *{user-select:none !important}
+@media (max-width:760px){ .win .rz{display:none} }

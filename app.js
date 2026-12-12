@@ -534,6 +534,7 @@
     });
 
     makeDraggable(el, el.querySelector('.titlebar'));
+    makeResizable(el, 400, 340);
     focusWin(w);
     loadHistory(w);
   }
@@ -711,6 +712,52 @@
     });
     document.addEventListener('mouseup', () => { on = false; document.body.style.userSelect = ''; });
   }
+
+  /* تكبير/تصغير النوافذ من الحواف والأركان */
+  function makeResizable(win, minW, minH){
+    if (win.querySelector('.rz')) return;
+    minW = minW || 240; minH = minH || 220;
+    ['n','s','e','w','ne','nw','se','sw'].forEach(d => {
+      const h = document.createElement('div');
+      h.className = 'rz rz-' + d;
+      win.appendChild(h);
+      h.addEventListener('mousedown', e => {
+        if (window.innerWidth <= 760) return;
+        e.preventDefault(); e.stopPropagation();
+        const r = win.getBoundingClientRect();
+        const st = { x:e.clientX, y:e.clientY, l:r.left, t:r.top, w:r.width, h:r.height, d };
+        win.style.left = r.left + 'px'; win.style.top = r.top + 'px';
+        win.style.width = r.width + 'px'; win.style.height = r.height + 'px';
+        document.body.classList.add('tg-resizing');
+        function move(ev){
+          const dx = ev.clientX - st.x, dy = ev.clientY - st.y;
+          let w = st.w, hh = st.h, l = st.l, t = st.t;
+          if (st.d.indexOf('e') > -1) w = Math.max(minW, st.w + dx);
+          if (st.d.indexOf('s') > -1) hh = Math.max(minH, st.h + dy);
+          if (st.d.indexOf('w') > -1) { w = Math.max(minW, st.w - dx); l = st.l + (st.w - w); }
+          if (st.d.indexOf('n') > -1) { hh = Math.max(minH, st.h - dy); t = st.t + (st.h - hh); }
+          win.style.width = w + 'px'; win.style.height = hh + 'px';
+          win.style.left = Math.max(0, l) + 'px'; win.style.top = Math.max(0, t) + 'px';
+        }
+        function up(){
+          document.removeEventListener('mousemove', move);
+          document.removeEventListener('mouseup', up);
+          document.body.classList.remove('tg-resizing');
+        }
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', up);
+      });
+    });
+  }
+
+  /* نافذة الأصحاب: تتحرك من شريط عنوانها وتتكبّر من حوافها */
+  (function(){
+    const bw = $('#buddyWin');
+    const bb = bw && bw.querySelector('.titlebar');
+    if (!bw || !bb) return;
+    makeDraggable(bw, bb);
+    makeResizable(bw, 236, 320);
+  })();
 
   /* ---------------- dialogs ---------------- */
   function dialog(opts){
