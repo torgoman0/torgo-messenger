@@ -67,6 +67,8 @@
   /* ---------------- sounds (synthesised, no files) ---------------- */
   let AC = null;
   const SOUND_KEY = 'torgo-sound';
+  const SHOW_OFF_KEY = 'torgo-show-offline';
+  let showOff = localStorage.getItem(SHOW_OFF_KEY) !== 'off';
   let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
   function setSound(on){ soundOn = !!on; localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); renderSoundBtn(); }
   function renderSoundBtn(){ const b = $('#soundBtn'); if (b) { b.innerHTML = soundOn ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="#2b2b2b"/><path d="M11 5.5c1.4 1.4 1.4 3.6 0 5" stroke="#1a7a1a" fill="none" stroke-width="1.4"/><path d="M12.8 3.6c2.4 2.4 2.4 6.4 0 8.8" stroke="#1a7a1a" fill="none" stroke-width="1.2"/></svg>' : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="#2b2b2b"/><path d="M10.5 6l4 4M14.5 6l-4 4" stroke="#c62828" stroke-width="1.5"/></svg>'; b.title = soundOn ? 'الصوت شغال — اضغط لتقفله' : 'الصوت مقفول — اضغط تشغله'; } }
@@ -312,7 +314,7 @@
     const keepScroll = box ? box.scrollTop : 0;
     const focusedPeer = (function(){ const ids = Array.from(S.wins.keys()); return ids.length ? ids[ids.length - 1] : null; })();
     const on = S.contacts.filter(c => c.status !== 'offline');
-    const off = S.contacts.filter(c => c.status === 'offline');
+    const off = showOff ? S.contacts.filter(c => c.status === 'offline') : [];
     const tri = '<svg class="tri" viewBox="0 0 9 9"><path d="M0 1h9L4.5 7z" fill="#000"/></svg>';
     const rows = [];
     const group = (title, list) => {
@@ -619,6 +621,9 @@
 
   const A = {
     refresh(){ poll(); },
+    view(){ showOff = !showOff; localStorage.setItem(SHOW_OFF_KEY, showOff ? 'on' : 'off');
+      renderContacts();
+      toast(showOff ? 'بيظهر كل الأصحاب دلوقتي' : 'الأوفلاين مستخبي'); },
     sound(){ setSound(!soundOn); toast(soundOn ? 'الصوت شغال' : 'الصوت اتقفل'); },
     signout(){ doLogout(false); },
 

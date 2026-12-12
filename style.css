@@ -250,26 +250,3 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
 .statusbar .conn:focus-visible{outline:1px dotted #1a4fa0;outline-offset:1px;}
 .statusbar .conn-dot{width:8px;height:8px;border-radius:50%;background:#2fa84f;display:inline-block;}
 .statusbar .conn-dot.bad{background:#c62828;}
-
-/* --- reference match pass 1: violet chrome, square frames, sunken transcript --- */
-.win{
-  border-radius:0 !important;
-  border:1px solid #3f3f3f !important;
-  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #b8b8b8, 3px 3px 8px rgba(0,0,0,.35) !important;
-}
-.titlebar{
-  background:linear-gradient(#b990e0, #8a5ccc 55%, #a87de0) !important;
-  color:#fff !important;
-  border-bottom:1px solid #6b45a8;
-}
-.titlebar .tb-title{color:#fff;}
-.line .n{font-weight:700;}
-.im-transcript{
-  border:1px solid #404040 !important;
-  box-shadow: inset 1px 1px 0 #808080, inset 2px 2px 0 #d8d8d8;
-  background:#fff;
-}
-
-
-
-

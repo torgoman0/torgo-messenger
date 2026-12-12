@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#0a34be">
 <title>TorGo Messenger</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a34be'/%3E%3Cpath d='M8 9h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-6 4v-4h-3a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='%23ffcc00'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
   <link rel="stylesheet" href="torgo-chrome.css?v=1">
+  <link rel="stylesheet" href="torgo-buddy.css?v=1">
 </head>
 <body>
 <div id="screen">
@@ -76,22 +77,75 @@
       <span class="mi" data-action="signout">تسجيل</span><span class="mi" data-action="edit">تعديل</span><span class="mi" data-action="mydetails">ماسنجر</span><span class="mi" data-action="help">مساعدة</span>
     </div>
     <div class="bigtoolbar">
-      <button class="bigbtn" data-action="messages" title="افتح آخر محادثة أو اختار صاحب">
-        <svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DDDDE5"/><stop offset="1" stop-color="#9C9CA8"/></linearGradient></defs><path d="M20 2.8l3.2 4.4 5.2-1.6.8 5.4 5.4.8-1.6 5.2 4.4 3.2-4.4 3.2 1.6 5.2-5.4.8-.8 5.4-5.2-1.6L20 37.2l-3.2-4.4-5.2 1.6-.8-5.4-5.4-.8 1.6-5.2L2.8 20l4.4-3.2-1.6-5.2 5.4-.8.8-5.4 5.2 1.6z" fill="url(#g)" stroke="#5E5E68" stroke-width="1.6"/><circle cx="20" cy="20" r="7" fill="#F7F7FB" stroke="#5E5E68" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#B9B9C6"/></svg>
-        <span>الرسائل</span>
-      </button>
-      <button class="bigbtn" data-action="add" title="أضف صاحب باسم المستخدم">
-        <svg class="tg-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D6E2F0"/><stop offset="1" stop-color="#A9BACC"/></linearGradient><radialGradient id="p" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="#E4FF9E"/><stop offset=".55" stop-color="#8CD02E"/><stop offset="1" stop-color="#3E8A12"/></radialGradient></defs><circle cx="16" cy="12" r="7.4" fill="url(#u)" stroke="#5E7288" stroke-width="1.4"/><path d="M2.6 35c0-7.4 6-12 13.4-12s13.4 4.6 13.4 12z" fill="url(#u)" stroke="#5E7288" stroke-width="1.4"/><circle cx="30" cy="27" r="9.4" fill="url(#p)" stroke="#2F6E12" stroke-width="1.4"/><path d="M30 22.4v9.2M25.4 27h9.2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>
-        <span>إضافة</span>
-      </button>
-      <button class="bigbtn" data-action="about" title="عن البرنامج">
-        <svg class="tg-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EAF1FA"/><stop offset="1" stop-color="#CFDDEE"/></linearGradient><linearGradient id="pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BC8F0"/><stop offset=".55" stop-color="#2F6BB0"/></linearGradient></defs><g transform="rotate(-7 18 20)"><path d="M6 3h17l7 7v27H6z" fill="url(#d)" stroke="#5E7288" stroke-width="1.5"/><path d="M23 3l7 7h-7z" fill="#C3D6EA" stroke="#5E7288" stroke-width="1.3"/><g stroke="#8FA3B8" stroke-width="2"><path d="M10 15h14M10 20h14M10 25h9"/></g></g><g transform="rotate(40 30 26)"><rect x="26" y="13" rx="1.6" fill="url(#pen)" stroke="#1F4E85" stroke-width="1.3"/><path d="M26 30h8l-4 6z" fill="#F5CB72" stroke="#9A7320" stroke-width="1.2"/><path d="M28 16h4" stroke="#fff" stroke-width="1.6" opacity=".7"/></g></svg>
-        <span>معلومات</span>
-      </button>
-      <button class="bigbtn" data-action="friends" title="قايمة الأصحاب">
-        <svg class="tg-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DCE5F0"/><stop offset="1" stop-color="#B3C1D2"/></linearGradient></defs><circle cx="14" cy="14" r="7" fill="url(#f)" stroke="#5E7288" stroke-width="1.4"/><circle cx="27" cy="14" r="7" fill="url(#f)" stroke="#5E7288" stroke-width="1.4"/><path d="M1 35c0-6.6 5.8-11 13-11s13 4.4 13 11z" fill="url(#f)" stroke="#5E7288" stroke-width="1.4"/><path d="M19 35c0-6.6 4.4-11 10.4-11S40 28.4 40 35z" fill="url(#f)" stroke="#5E7288" stroke-width="1.4"/></svg>
-        <span>الأصحاب</span>
-      </button>
+      <button class="bigbtn" data-action="messages" title="افتح آخر محادثة أو اختار صاحب"><svg> blocks inside #buddyWin .bigbtn -->
+<!-- الرسائل -->
+<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+  <defs>
+    <linearGradient id="imBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F1F4FA"/><stop offset="1" stop-color="#D3DBEA"/>
+    </linearGradient>
+    <linearGradient id="imCap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0EDFF"/><stop offset=".48" stop-color="#C0B7F3"/><stop offset="1" stop-color="#897EC9"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 5.4h24a2.2 2.2 0 0 1 2.2 2.2v13.6a2.2 2.2 0 0 1-2.2 2.2H13.8L6.6 28.8v-5.4H4a2.2 2.2 0 0 1-2.2-2.2V7.6A2.2 2.2 0 0 1 4 5.4z"
+        fill="url(#imBody)" stroke="#3A3A3A" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M4 5.4h24a2.2 2.2 0 0 1 2.2 2.2v3.8H1.8V7.6A2.2 2.2 0 0 1 4 5.4z"
+        fill="url(#imCap)" stroke="#3A3A3A" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M2.4 6.6h27.2" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.2"/>
+  <circle cx="6.6" cy="8.6" r="1.2" fill="#FFFFFF" opacity=".9"/>
+  <path d="M7.2 15.8h15M7.2 20h9.8" stroke="#8A94AA" stroke-width="2.1" stroke-linecap="round"/>
+</svg></button>
+      <button class="bigbtn" data-action="add" title="أضف صاحب باسم المستخدم"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+  <defs>
+    <linearGradient id="adBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2EFFD"/><stop offset=".48" stop-color="#9AC2F0"/><stop offset="1" stop-color="#5487CE"/>
+    </linearGradient>
+    <linearGradient id="adPlus" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CFF8B2"/><stop offset=".48" stop-color="#63C63E"/><stop offset="1" stop-color="#26801C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="10" r="6" fill="url(#adBody)" stroke="#2C4A78" stroke-width="1.6"/>
+  <ellipse cx="10.1" cy="7.5" rx="2.7" ry="1.6" fill="#FFFFFF" opacity=".7"/>
+  <path d="M2.6 28.2c0-5.2 4.2-9 9.4-9s9.4 3.8 9.4 9z" fill="url(#adBody)" stroke="#2C4A78" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M3.6 27.6c.4-4.4 4.2-7.6 8.4-7.6 2.4 0 4.5 1 6 2.6" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.6"/>
+  <circle cx="24.6" cy="21.6" r="7" fill="url(#adPlus)" stroke="#17570F" stroke-width="1.6"/>
+  <ellipse cx="22.4" cy="19" rx="3.1" ry="1.7" fill="#FFFFFF" opacity=".4"/>
+  <path d="M24.6 17.6v8M20.6 21.6h8" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+</svg></button>
+      <button class="bigbtn" data-action="about" title="عن البرنامج"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+  <defs>
+    <linearGradient id="ifPage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".65" stop-color="#F3F6FB"/><stop offset="1" stop-color="#DCE2EE"/>
+    </linearGradient>
+    <linearGradient id="ifPen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFEBA6"/><stop offset=".5" stop-color="#F7B92F"/><stop offset="1" stop-color="#B87404"/>
+    </linearGradient>
+  </defs>
+  <path d="M6.4 3.4h12.4l6.6 6.6v17.6a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8V5.2a1.8 1.8 0 0 1 1.8-1.8z"
+        fill="url(#ifPage)" stroke="#3A3A3A" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M18.6 3.7v6.4h6.6" fill="#D7DDEA" stroke="#3A3A3A" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M3.4 8.8h9" stroke="#9C8EDC" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M7.6 13.6h10.6M7.6 17.2h10.6M7.6 20.8h6.4" stroke="#97A1B3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M20.6 15.4l3.8 3.8-8.8 8.8-4.8 1 1-4.8z" fill="url(#ifPen)" stroke="#7A4A02" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M19.2 16.8l3.8 3.8" stroke="#FFF6D2" stroke-width="1.2"/>
+</svg></button>
+      <button class="bigbtn" data-action="friends" title="قايمة الأصحاب"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+  <defs>
+    <linearGradient id="frFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E3EFFD"/><stop offset=".48" stop-color="#94BFEF"/><stop offset="1" stop-color="#4F82C9"/>
+    </linearGradient>
+    <linearGradient id="frBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DDE4F1"/><stop offset=".48" stop-color="#9AACCA"/><stop offset="1" stop-color="#5C7195"/>
+    </linearGradient>
+  </defs>
+  <circle cx="10.2" cy="12.4" r="4.4" fill="url(#frBack)" stroke="#4E5D77" stroke-width="1.4"/>
+  <path d="M2.8 28.2c0-4.1 3.3-7.2 7.4-7.2s7.4 3.1 7.4 7.2z" fill="url(#frBack)" stroke="#4E5D77" stroke-width="1.4" stroke-linejoin="round"/>
+  <circle cx="20.8" cy="10.2" r="5.6" fill="url(#frFront)" stroke="#2C4A78" stroke-width="1.6"/>
+  <ellipse cx="18.9" cy="7.8" rx="2.5" ry="1.5" fill="#FFFFFF" opacity=".65"/>
+  <path d="M12 28.2c0-4.9 3.9-8.6 8.8-8.6s8.8 3.7 8.8 8.6z" fill="url(#frFront)" stroke="#2C4A78" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M13.2 27.6c.4-4 3.9-7 7.6-7 2.2 0 4.2.9 5.5 2.4" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.6"/>
+</svg></button>
     </div>
     <div class="buddy-list tg-scroll" id="buddyList"></div>
     <div class="status-row">
@@ -105,12 +159,49 @@
       <span class="me-mini"><span class="dot online" id="meDot"></span><span id="meName">—</span></span>
     </div>
     <div class="smalltoolbar">
-      <button class="sbtn" data-action="status" title="غيّر حالتك"><svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><radialGradient id="y" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="#FFF9BC"/><stop offset=".55" stop-color="#FFCB00"/><stop offset="1" stop-color="#DF9A00"/></radialGradient></defs><circle cx="19" cy="19" r="15.6" fill="url(#y)" stroke="#A87900" stroke-width="1.4"/><ellipse cx="14" cy="10.4" rx="9.2" ry="4.8" fill="#fff" opacity=".5"/><circle cx="14" cy="15" r="2.5" fill="#241F1A"/><circle cx="24" cy="15" r="2.5" fill="#241F1A"/><circle cx="13.2" cy="14" r=".9" fill="#fff" opacity=".85"/><circle cx="23.2" cy="14" r=".9" fill="#fff" opacity=".85"/><path d="M12.4 22.6c1.8 3.8 11.4 3.8 13.2 0" stroke="#241F1A" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M31 33h8l-4 5.4z" fill="#3A3A3A"/></svg></button>
-      <button class="sbtn" data-action="edit" title="عدّل اسمك وحالتك"><svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DDDDE5"/><stop offset="1" stop-color="#9C9CA8"/></linearGradient></defs><path d="M20 2.8l3.2 4.4 5.2-1.6.8 5.4 5.4.8-1.6 5.2 4.4 3.2-4.4 3.2 1.6 5.2-5.4.8-.8 5.4-5.2-1.6L20 37.2l-3.2-4.4-5.2 1.6-.8-5.4-5.4-.8 1.6-5.2L2.8 20l4.4-3.2-1.6-5.2 5.4-.8.8-5.4 5.2 1.6z" fill="url(#g)" stroke="#5E5E68" stroke-width="1.6"/><circle cx="20" cy="20" r="7" fill="#F7F7FB" stroke="#5E5E68" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#B9B9C6"/></svg></button>
-      <button class="sbtn" data-action="mydetails" title="بياناتي"><svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EAF1FA"/><stop offset="1" stop-color="#CFDDEE"/></linearGradient><linearGradient id="pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BC8F0"/><stop offset=".55" stop-color="#2F6BB0"/></linearGradient></defs><g transform="rotate(-7 18 20)"><path d="M6 3h17l7 7v27H6z" fill="url(#d)" stroke="#5E7288" stroke-width="1.5"/><path d="M23 3l7 7h-7z" fill="#C3D6EA" stroke="#5E7288" stroke-width="1.3"/><g stroke="#8FA3B8" stroke-width="2"><path d="M10 15h14M10 20h14M10 25h9"/></g></g><g transform="rotate(40 30 26)"><rect x="26" y="13" width="8" height="17" rx="1.6" fill="url(#pen)" stroke="#1F4E85" stroke-width="1.3"/><path d="M26 30h8l-4 6z" fill="#F5CB72" stroke="#9A7320" stroke-width="1.2"/><path d="M28 16h4" stroke="#fff" stroke-width="1.6" opacity=".7"/></g></svg></button>
-      <button class="sbtn" data-action="requests" id="reqBtn" title="طلبات الصداقة"><svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D6E2F0"/><stop offset="1" stop-color="#A9BACC"/></linearGradient><radialGradient id="p" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="#E4FF9E"/><stop offset=".55" stop-color="#8CD02E"/><stop offset="1" stop-color="#3E8A12"/></radialGradient></defs><circle cx="16" cy="12" r="7.4" fill="url(#u)" stroke="#5E7288" stroke-width="1.4"/><path d="M2.6 35c0-7.4 6-12 13.4-12s13.4 4.6 13.4 12z" fill="url(#u)" stroke="#5E7288" stroke-width="1.4"/><circle cx="30" cy="27" r="9.4" fill="url(#p)" stroke="#2F6E12" stroke-width="1.4"/><path d="M30 22.4v9.2M25.4 27h9.2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
-      <button class="sbtn" data-action="help" title="مساعدة"><svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DCDCE4"/><stop offset="1" stop-color="#B6B6C2"/></linearGradient></defs><path d="M4 5h32a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H17l-9 7v-7H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="url(#b)" stroke="#5E5E68" stroke-width="1.5"/><path d="M5 7h30v3.4c-6 2.4-24 2.4-30 0z" fill="#fff" opacity=".75"/><path d="M9 13.6h22M9 18.6h14" stroke="#6E6E78" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-      <button class="sbtn" data-action="about" title="عن البرنامج"><svg class="tg-ic-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EAF1FA"/><stop offset="1" stop-color="#CFDDEE"/></linearGradient><linearGradient id="pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BC8F0"/><stop offset=".55" stop-color="#2F6BB0"/></linearGradient></defs><g transform="rotate(-7 18 20)"><path d="M6 3h17l7 7v27H6z" fill="url(#d)" stroke="#5E7288" stroke-width="1.5"/><path d="M23 3l7 7h-7z" fill="#C3D6EA" stroke="#5E7288" stroke-width="1.3"/><g stroke="#8FA3B8" stroke-width="2"><path d="M10 15h14M10 20h14M10 25h9"/></g></g><g transform="rotate(40 30 26)"><rect x="26" y="13" width="8" height="17" rx="1.6" fill="url(#pen)" stroke="#1F4E85" stroke-width="1.3"/><path d="M26 30h8l-4 6z" fill="#F5CB72" stroke="#9A7320" stroke-width="1.2"/><path d="M28 16h4" stroke="#fff" stroke-width="1.6" opacity=".7"/></g></svg></button>
+      <button class="sbtn" data-action="status" title="غيّر حالتك"><svg> blocks inside #buddyWin .smalltoolbar -->
+<!-- status -->
+<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <defs><radialGradient id="sOn" cx=".34" cy=".26" r=".86"><stop offset="0" stop-color="#FFF09A"/><stop offset=".52" stop-color="#FFCC00"/><stop offset="1" stop-color="#D69C00"/></radialGradient></defs>
+  <circle cx="8" cy="8" r="6.9" fill="url(#sOn)" stroke="#7F6400" stroke-width="1.2"/>
+  <ellipse cx="5.7" cy="4.5" rx="2.5" ry="1.4" fill="#FFFFFF" opacity=".5"/>
+  <circle cx="5.8" cy="6.7" r="1.05" fill="#2B2B2B"/><circle cx="10.2" cy="6.7" r="1.05" fill="#2B2B2B"/>
+  <path d="M5 9.6c1.5 1.9 4.5 1.9 6 0" stroke="#2B2B2B" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+</svg></button>
+      <button class="sbtn" data-action="edit" title="عدّل اسمك وحالتك"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <path d="M1.7 3.1h8.4a1.1 1.1 0 0 1 1.1 1.1v7.6a1.1 1.1 0 0 1-1.1 1.1H1.7A1.1 1.1 0 0 1 .6 11.8V4.2A1.1 1.1 0 0 1 1.7 3.1z" fill="#FDFDF9" stroke="#3A3A3A" stroke-width="1.2"/>
+  <path d="M.7 5.1h11.4" stroke="#9AA0AE" stroke-width="1.1"/>
+  <path d="M2.6 7.4h5.4M2.6 9.4h3.8" stroke="#B7BBC5" stroke-width="1.1"/>
+  <path d="M9.2 13.4l4.6-4.6 1.9 1.9-4.6 4.6-2.3.4z" fill="#F7B92F" stroke="#8A5A00" stroke-width="1.1"/>
+</svg></button>
+      <button class="sbtn" data-action="mydetails" title="بياناتي"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <rect x=".7" y="2.8" width="14.6" height="10.4" rx="1.1" fill="#FDFDF9" stroke="#3A3A3A" stroke-width="1.2"/>
+  <rect x="2" y="4.4" width="4.6" height="4.8" rx=".6" fill="#BFD8F5" stroke="#5B7FB0" stroke-width="1"/>
+  <circle cx="4.3" cy="6" r="1" fill="#3F5F8A"/>
+  <path d="M2.8 8.5c.3-1 1-1.4 1.5-1.4s1.2.4 1.5 1.4z" fill="#3F5F8A"/>
+  <path d="M8 5.3h5.4M8 7.4h5.4M8 9.5h3.4" stroke="#8D93A1" stroke-width="1.1"/>
+</svg></button>
+      <button class="sbtn" data-action="requests" id="reqBtn" title="طلبات الصداقة"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <defs><linearGradient id="rqBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3EFFD"/><stop offset="1" stop-color="#7FA9DE"/></linearGradient></defs>
+  <circle cx="6" cy="4.9" r="3" fill="url(#rqBody)" stroke="#2C4A78" stroke-width="1.2"/>
+  <path d="M.8 14.2c0-2.8 2.3-4.6 5.2-4.6s5.2 1.8 5.2 4.6z" fill="url(#rqBody)" stroke="#2C4A78" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="12.2" cy="11.2" r="3.8" fill="#63C63E" stroke="#17570F" stroke-width="1.2"/>
+  <path d="M12.2 9v4.4M10 11.2h4.4" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+</svg></button>
+      <button class="sbtn" data-action="help" title="مساعدة"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <defs><radialGradient id="hpBall" cx=".34" cy=".26" r=".86"><stop offset="0" stop-color="#FFF09A"/><stop offset=".52" stop-color="#FFCC00"/><stop offset="1" stop-color="#D69C00"/></radialGradient></defs>
+  <circle cx="8" cy="8" r="6.9" fill="url(#hpBall)" stroke="#7F6400" stroke-width="1.2"/>
+  <ellipse cx="5.7" cy="4.5" rx="2.5" ry="1.4" fill="#FFFFFF" opacity=".5"/>
+  <path d="M5.8 6.1c.1-1.3 1-2.1 2.2-2.1 1.3 0 2.2.8 2.2 2 0 1.6-1.7 1.7-2.2 2.7" fill="none" stroke="#2B2B2B" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="8" cy="11.4" r=".95" fill="#2B2B2B"/>
+</svg></button>
+      <button class="sbtn" data-action="about" title="عن البرنامج"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <defs><radialGradient id="abBall" cx=".34" cy=".26" r=".86"><stop offset="0" stop-color="#AFD6FB"/><stop offset=".52" stop-color="#5B96DA"/><stop offset="1" stop-color="#2A5C9C"/></radialGradient></defs>
+  <circle cx="8" cy="8" r="6.9" fill="url(#abBall)" stroke="#1B3F7A" stroke-width="1.2"/>
+  <ellipse cx="5.7" cy="4.5" rx="2.5" ry="1.4" fill="#FFFFFF" opacity=".45"/>
+  <circle cx="8" cy="5.1" r="1.05" fill="#FFFFFF"/>
+  <path d="M8 7.4v4.6" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+</svg></button>
     </div>
     <div class="statusbar">
       <button class="conn" data-action="refresh" title="اضغط لتحديث الاتصال"><i id="connDot" class="conn-dot"></i><span id="netState">متصل</span></button>
@@ -123,7 +214,7 @@
 
 <div id="toast" class="hidden" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=30"></script>
-<script src="app.js?v=30"></script>
+  <script src="config.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
