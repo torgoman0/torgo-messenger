@@ -305,6 +305,7 @@
         addSys(w, 'لسه مفيش كلام بينكم — ابدأ انت');
       } else {
         list.forEach(m => {
+          if (S.seen.has(m.id)) return;
           S.seen.add(m.id);
           if (m.id > S.lastId) S.lastId = m.id;
           appendMsg(w, m, true);
