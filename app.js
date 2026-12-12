@@ -5,7 +5,7 @@
   const KEY   = CFG.anonKey || '';
   const SKEY  = 'torgo-sess-v1';
   const POLL_MS = 3000;    // fallback cadence
-  const POLL_MS_RT = 30000; // once realtime is confirmed
+  const POLL_MS_RT = 8000;  // once realtime is confirmed
 
   const $ = s => document.querySelector(s);
   const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -193,7 +193,7 @@
       window.__rt = RT;
       if (RT.channel) { try { RT.client.removeChannel(RT.channel); } catch (e) {} }
       RT.channel = RT.client.channel('tg:' + S.me.id)
-        .on('broadcast', { event: 'ping' }, () => { quickSync(); })
+        .on('broadcast', { event: 'ping' }, () => { quickSync(); poll(); })
         .subscribe((status) => {
           window.__rtStatus = status;
           if (status === 'SUBSCRIBED') {
