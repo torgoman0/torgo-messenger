@@ -35,3 +35,29 @@ References saved in /downloads/ref/ (not shipped, reference only):
 ## Status colours to use
 - available: yellow face (#FFCC00) ; busy: red (#D0342C) ; brb/stepped out: clock (#E8A600)
 - not at desk / away: orange clock ; invisible/offline: grey (#9A9A9A)
+
+## 2026-12-12: Ahmed's own screenshots (target for pixel-for-pixel match)
+
+Files in ref/ (copied out of downloads so they persist):
+- ym8-im.jpg 578x530 - Yahoo Messenger 8.x IM window, the primary target for the IM window.
+- ym10-im.jpg 480x500 - Messenger 10 IM window: avatar column on the right, Video Call / Voice Call, no banner strip.
+- ym-signin.jpg 487x629 - sign-in window, single column, centred.
+- ym-signin-im.jpg 768x453 - sign-in + IM window side by side (same two windows, smaller).
+
+Measured colours: title bar purple #9C84D2 (sampled 156,132,210); window body white; classic 1px light/dark bevel borders.
+
+Structure to reproduce (8.x IM window, top to bottom):
+1. Purple title bar: small messenger mark left, "name - instant message" text, minimize/maximize/close buttons right.
+2. Menu row: Conversation, Edit, View, Actions, Help + a search box on the right.
+3. Big toolbar: Call (with dropdown arrow), Plug-ins, Webcam, Games, Send File, Photos + a ">>" overflow chevron.
+4. Presence banner strip: status line ("You currently appear offline to X") with the Add / Ignore buddy buttons on the right.
+5. Transcript: coloured nicknames (sender red/maroon, own nick blue), inline emoticons, system lines ("has signed back in") centred and grey.
+6. Emoticon row: 4 emoticons + a formatting icon + the IMVironment button on the left; a small block-user icon on the right.
+7. Composer: multiline box, Send button to its right, "Change display image" box with a dropdown chevron at the far right.
+8. Footer: "Last message received on <date> at <time>".
+
+10.x differences to support as a variant: no banner strip, avatar column on the right, Video Call / Voice Call icons instead of Call/Webcam, Activities instead of Games.
+
+Sign-in window: purple title bar, our logo mark centred, "Yahoo ID" label + field, "Password" + field, three checkboxes (Remember my ID & password / Sign in automatically / Sign in as invisible to everyone), centred "Sign In" button, "Language:" dropdown, and two links at the bottom (get a new ID / forgot password).
+
+Rules: recreate every icon ourselves as SVG/CSS at these sizes; never embed Yahoo image files or the Yahoo logo; keep the name TorGo Messenger and our own mark.
