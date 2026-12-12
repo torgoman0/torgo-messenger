@@ -174,7 +174,7 @@
     $('#loginWin').classList.add('hidden');
     $('#buddyWin').classList.remove('hidden');
     $('#meName').textContent = S.me.display;
-    $('#meAvatar').textContent = (S.me.display || '?').trim().charAt(0);
+    const av1 = $('#meAvatar'); if (av1) av1.textContent = (S.me.display || '?').trim().charAt(0);
     $('#statusSel').value = S.me.status === 'invisible' ? 'invisible' : (S.me.status || 'online');
     playLogin();
     S.lastId = Number(localStorage.getItem(cursorKey()) || 0);
@@ -467,7 +467,7 @@
           $('#loginWin').classList.add('hidden');
           $('#buddyWin').classList.remove('hidden');
           $('#meName').textContent = S.me.display;
-          $('#meAvatar').textContent = (S.me.display || '?').trim().charAt(0);
+          const av2 = $('#meAvatar'); if (av2) av2.textContent = (S.me.display || '?').trim().charAt(0);
           $('#statusSel').value = S.me.status || 'online';
           $('#meDot').className = 'dot ' + dotCls(S.me.status || 'online');
           S.lastId = Number(localStorage.getItem(cursorKey()) || 0);
