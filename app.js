@@ -330,6 +330,7 @@
     const mine = m.from === S.me.id;
     const peerId = mine ? m.to : m.from;
     if (S.quiet) {
+      S.seen.delete(m.id);
       if (!mine) { S.unread[peerId] = (S.unread[peerId] || 0) + 1; renderContacts(); }
       return;
     }
