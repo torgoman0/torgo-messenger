@@ -275,9 +275,3 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
 .im-transcript::-webkit-scrollbar-button:single-button{
   background:#e4e4e4;border:1px solid #808080;display:block;height:16px;width:16px;
 }
-
-/* ---- bridge: keep our window geometry under the classic kit ---- */
-.win{position:absolute;}
-.im-win{width:470px;height:400px;display:flex;flex-direction:column;overflow:hidden;}
-.im-win .menubar,.im-win .im-bigtoolbar,.im-win .im-banner,.im-win .im-emorow,.im-win .im-compose,.im-win .im-footer{flex:0 0 auto;}
-.im-win .im-transcript{flex:1 1 auto;min-height:0;overflow-y:auto;}

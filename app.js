@@ -37,32 +37,25 @@
   }
 
 
-const FACE = {
-  online:'<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="fy" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFF08A"/><stop offset=".6" stop-color="#FFCC00"/><stop offset="1" stop-color="#E0A400"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#fy)" stroke="#8A6D00"/><circle cx="5.6" cy="6.5" r="1.1" fill="#2B2B2B"/><circle cx="10.4" cy="6.5" r="1.1" fill="#2B2B2B"/><path d="M4.9 9.6c1.5 2 4.7 2 6.2 0" stroke="#2B2B2B" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
-  busy:'<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="fr" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FF9C8A"/><stop offset=".6" stop-color="#E0453A"/><stop offset="1" stop-color="#A82A20"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#fr)" stroke="#7A1A12"/><circle cx="5.6" cy="6.4" r="1.1" fill="#2B2B2B"/><circle cx="10.4" cy="6.4" r="1.1" fill="#2B2B2B"/><path d="M5 10.6h6" stroke="#2B2B2B" stroke-width="1.3" stroke-linecap="round"/></svg>',
-  away:'<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="fy" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFF08A"/><stop offset=".6" stop-color="#FFCC00"/><stop offset="1" stop-color="#E0A400"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#fy)" stroke="#8A6D00"/><circle cx="8" cy="8" r="4.6" fill="#fff" stroke="#2B2B2B" stroke-width=".9"/><path d="M8 5.4V8l2.2 1.5" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  brb:'<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="fo" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFE0A0"/><stop offset=".6" stop-color="#E8A600"/><stop offset="1" stop-color="#B87C00"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#fo)" stroke="#8A6200"/><circle cx="8" cy="8" r="4.6" fill="#fff" stroke="#2B2B2B" stroke-width=".9"/><path d="M8 5.4V8l2.2 1.5" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  invisible:'<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="fg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#E6E3D8"/><stop offset="1" stop-color="#B4B0A4"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#fg)" stroke="#6B6B6B"/><path d="M4.4 6.2h2.6M9 6.2h2.6" stroke="#4A4A4A" stroke-width="1.2" stroke-linecap="round"/><path d="M4.9 10c1.5 1.4 4.7 1.4 6.2 0" stroke="#4A4A4A" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
-  offline:'<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#DEDBD1" stroke="#8A8A8A"/><circle cx="5.6" cy="6.5" r="1.1" fill="#8A8A8A"/><circle cx="10.4" cy="6.5" r="1.1" fill="#8A8A8A"/><path d="M5.4 10.4h5.2" stroke="#8A8A8A" stroke-width="1.3" stroke-linecap="round"/></svg>'
-};
-
-const EMO = {
-  ':)':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.4" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M4.9 9.4c1.6 2.2 4.6 2.2 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  ':D':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.1" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.1" r="1.05" fill="#2B2B2B"/><path d="M4.4 8.6c1.4 3.4 5.8 3.4 7.2 0z" fill="#7A2B00"/></svg>',
-  ';)':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><path d="M4.5 6.6c.6-.9 1.8-.9 2.4 0" stroke="#2B2B2B" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="10.4" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M4.9 9.4c1.6 2.2 4.6 2.2 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  ':(':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.4" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M4.9 11c1.6-2.2 4.6-2.2 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  ":'(":'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.4" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M4.9 11c1.6-2.2 4.6-2.2 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M4.3 7.4c0 1.8-.7 3-1.3 3s-1.3-1.2-1.3-3z" fill="#4FA8E0"/><path d="M11.7 7.4c0 1.8-.7 3-1.3 3s-1.3-1.2-1.3-3z" fill="#4FA8E0"/></svg>',
-  ':P':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.1" r="1.05" fill="#2B2B2B"/><path d="M10.3 5.4v2" stroke="#2B2B2B" stroke-width="1.3" stroke-linecap="round"/><path d="M4.8 9.2h6.4" stroke="#2B2B2B" stroke-width="1.2" stroke-linecap="round"/><path d="M6.6 9.8h3v3.4a1.5 1.5 0 0 1-3 0z" fill="#E8768A" stroke="#B4485C" stroke-width=".5"/></svg>',
-  '8)':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><path d="M1.6 5.6h12.8v2.6a2 2 0 0 1-2 2H3.6a2 2 0 0 1-2-2z" fill="#2B2B2B"/><path d="M2.2 6.2h3.6v1.2H2.2z" fill="#fff" opacity=".55"/><path d="M4.9 11.4c1.6 1.6 4.6 1.6 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  '<3':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 13.6S2.1 9.9 2.1 6.1A3.1 3.1 0 0 1 8 4.7a3.1 3.1 0 0 1 5.9 1.4c0 3.8-5.9 7.5-5.9 7.5z" fill="#E23B2E" stroke="#8A1A12" stroke-width=".8"/><ellipse cx="5.4" cy="5.8" rx="1.5" ry="1" fill="#fff" opacity=".5" transform="rotate(-25 5.4 5.8)"/></svg>',
-  ':|':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.4" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M5.2 10.4h5.6" stroke="#2B2B2B" stroke-width="1.2" stroke-linecap="round"/></svg>',
-  ':o':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6" r="1.1" fill="#2B2B2B"/><circle cx="10.3" cy="6" r="1.1" fill="#2B2B2B"/><ellipse cx="8" cy="10.8" rx="1.9" ry="2.4" fill="#7A2B00"/></svg>',
-  '(y)':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4.6 7.4h2.2v6.4H4.6z" fill="#FFCC00" stroke="#8A6D00" stroke-width=".7"/><path d="M7.6 13.6V7.8l2.4-4.2c.9.2 1.4.9 1.2 1.9l-.6 2.4h2.9c1 0 1.6.8 1.4 1.8l-1 3.4c-.2.8-.9 1.3-1.7 1.3z" fill="#FFD84A" stroke="#8A6D00" stroke-width=".7"/></svg>',
-  ':@':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ar" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFC49A"/><stop offset=".55" stop-color="#F06A4A"/><stop offset="1" stop-color="#B93A1E"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ar)" stroke="#8A2A12"/><path d="M4.4 4.6l2.6 1.2M11.6 4.6l-2.6 1.2" stroke="#2B2B2B" stroke-width="1.1" stroke-linecap="round"/><circle cx="5.9" cy="7" r="1" fill="#2B2B2B"/><circle cx="10.1" cy="7" r="1" fill="#2B2B2B"/><path d="M5.2 11.4c1.6-1.6 4-1.6 5.6 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
-  ':$':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.6" r="1" fill="#2B2B2B"/><circle cx="10.3" cy="6.6" r="1" fill="#2B2B2B"/><circle cx="3.4" cy="9.4" r="1.5" fill="#F08080" opacity=".75"/><circle cx="12.6" cy="9.4" r="1.5" fill="#F08080" opacity=".75"/><path d="M6.2 10.6c1.1.9 2.5.9 3.6 0" stroke="#2B2B2B" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>',
-  ':*':'<svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M9.6 6.2c.9-.5 1.6.1 1.4.9" stroke="#2B2B2B" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M6.2 10.6c1.2-1 2.4-1 3.6 0" stroke="#C0392B" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>'
-};
-  
+  const FACE = {
+    online:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.5" r="1.1" fill="#2b2b2b"/><circle cx="10.4" cy="6.5" r="1.1" fill="#2b2b2b"/><path d="M4.9 9.6c1.5 2 4.7 2 6.2 0" stroke="#2b2b2b" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
+    busy:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#e0453a" stroke="#7a1a12"/><circle cx="5.6" cy="6.3" r="1.1" fill="#2b2b2b"/><circle cx="10.4" cy="6.3" r="1.1" fill="#2b2b2b"/><path d="M5 10.6h6" stroke="#2b2b2b" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    away:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="8" cy="8" r="4.4" fill="#fff" stroke="#2b2b2b" stroke-width="1"/><path d="M8 5.6V8l2 1.4" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    invisible:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#c9c6bb" stroke="#6b6b6b"/><circle cx="5.6" cy="6.5" r="1.1" fill="#4a4a4a"/><circle cx="10.4" cy="6.5" r="1.1" fill="#4a4a4a"/><path d="M4.9 9.8c1.5 1.4 4.7 1.4 6.2 0" stroke="#4a4a4a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
+    offline:'<svg class="face" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#d8d5cb" stroke="#8a8a8a"/><circle cx="5.6" cy="6.5" r="1.1" fill="#7a7a7a"/><circle cx="10.4" cy="6.5" r="1.1" fill="#7a7a7a"/><path d="M5.4 10.2h5.2" stroke="#7a7a7a" stroke-width="1.3" stroke-linecap="round"/></svg>'
+  };
+  const EMO = {
+    ':)':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 9.5c1.5 2.1 4.7 2.1 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    ':D':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.2" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.2" r="1" fill="#2b2b2b"/><path d="M4.6 9c1.6 3 5.2 3 6.8 0z" fill="#7a2b00"/></svg>',
+    ';)':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><path d="M4.6 6.4h2" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 9.5c1.5 2.1 4.7 2.1 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    ':(':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 11c1.5-2 4.7-2 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    ":'(":'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.9 11.2c1.5-2 4.7-2 6.2 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M5.4 7.6c0 1.6-.5 2.6-1 2.6s-1-1-1-2.6z" fill="#4fa8e0"/></svg>',
+    ':P':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M4.8 9.2h6.4" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/><path d="M7.2 9.6h3.2v3h-3.2z" fill="#e8768a"/></svg>',
+    '8)':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><path d="M3.2 6h9.6v3.2H3.2z" fill="#2b2b2b"/><path d="M4.6 9.8c1.6 1.6 5.2 1.6 6.8 0" stroke="#2b2b2b" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
+    '<3':'<svg class="emo" viewBox="0 0 16 16"><path d="M8 13.4S2.2 9.6 2.2 5.9A3 3 0 0 1 8 4.6a3 3 0 0 1 5.8 1.3c0 3.7-5.8 7.5-5.8 7.5z" fill="#e23b2e" stroke="#8a1a12"/></svg>',
+    ':|':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.4" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.4" r="1" fill="#2b2b2b"/><path d="M5.2 10h5.6" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    ':o':'<svg class="emo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ffcc00" stroke="#8a6d00"/><circle cx="5.6" cy="6.2" r="1" fill="#2b2b2b"/><circle cx="10.4" cy="6.2" r="1" fill="#2b2b2b"/><ellipse cx="8" cy="10.4" rx="1.7" ry="2.1" fill="#7a2b00"/></svg>'
+  };
   function emo(text){
     let out = text;
     Object.keys(EMO).forEach(function(k){
@@ -323,92 +316,34 @@ const EMO = {
     if (w) { focusWin(w); return; }
     const el = mk('section', 'win im-win');
     el.innerHTML = `
-<section class="win im-win">
-  <header class="titlebar" data-drag="1">
-    <span class="tb-left"><span class="logo-badge"></span><span class="tb-title">${esc(peer.display)} — محادثة</span><span class="peer-status">${STATUS[peer.status] || ''}</span></span>
-    <span class="tb-btns"><button class="tb-btn tb-min" title="تصغير"></button><button class="tb-btn tb-max" title="تكبير"></button><button class="tb-btn tb-x" data-close="1" title="إغلاق"></button></span>
-  </header>
-  <div class="menubar">
-    <span class="mi"><u>م</u>حادثة</span><span class="mi"><u>ت</u>عديل</span><span class="mi">عرض</span><span class="mi">إجراءات</span><span class="mi">مساعدة</span>
-    <label class="im-search"><i class="mag"></i><input placeholder="ابحث في الويب"></label>
-  </div>
-  <div class="im-bigtoolbar">
-    <button class="tb-pill"><svg class="ph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="c" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".72" stop-color="#F1EFF7"/><stop offset="1" stop-color="#D8D4E4"/></radialGradient>
-<linearGradient id="h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9E8AE8"/><stop offset="1" stop-color="#52339E"/></linearGradient></defs>
-<circle cx="16" cy="16" r="14.2" fill="url(#c)" stroke="#B7B2C6"/>
-<ellipse cx="13" cy="10" rx="8" ry="5" fill="#fff" opacity=".8"/>
-<path d="M10.6 9.2h2.9c.7 0 1.2.5 1.2 1.2v1.9c0 .7-.5 1.2-1.2 1.2h-.8c.5 3.1 3.5 6.1 6.6 6.6v-.8c0-.7.5-1.2 1.2-1.2h1.9c.7 0 1.2.5 1.2 1.2v2.9c0 .7-.5 1.2-1.2 1.2-7.4 0-13.4-6-13.4-13.4 0-.7.5-1.2 1.2-1.2z" fill="url(#h)" stroke="#3F2780" stroke-width=".9"/></svg><span class="lbl">اتصال</span><span class="seg"></span></button>
-    <button class="im-bigbtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7F2AE"/><stop offset="1" stop-color="#8CC63F"/></linearGradient>
-<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0FBDD"/><stop offset="1" stop-color="#BCE08A"/></linearGradient></defs>
-<g transform="translate(3 5)"><path d="M0 0h6a2.6 2.6 0 1 1 5.2 0H16v5.2a2.6 2.6 0 1 1 0 5.2V16h-5.2a2.6 2.6 0 1 0-5.2 0H0v-5.2a2.6 2.6 0 1 0 0-5.2z" fill="url(#g2)" stroke="#7FAE4A" stroke-width=".8"/></g>
-<g transform="translate(11 9)"><path d="M0 0h6.4a2.8 2.8 0 1 1 5.6 0H18v5.6a2.8 2.8 0 1 1 0 5.6V18h-5.6a2.8 2.8 0 1 0-5.6 0H0v-5.6a2.8 2.8 0 1 0 0-5.6z" fill="url(#g1)" stroke="#5E9430" stroke-width=".9"/>
-<path d="M0 1.5h18v4H0z" fill="#fff" opacity=".45"/></g></svg><span>إضافات</span></button>
-    <button class="im-bigbtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="s" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".65" stop-color="#DCDCE6"/><stop offset="1" stop-color="#A9A9B8"/></radialGradient>
-<linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB4E8"/><stop offset="1" stop-color="#1E3F73"/></linearGradient></defs>
-<path d="M22 26l4 4" stroke="#8A8A99" stroke-width="2.4" stroke-linecap="round"/>
-<g transform="rotate(-14 16 14)"><circle cx="16" cy="13" r="10" fill="url(#s)" stroke="#8F8F9E"/>
-<circle cx="16" cy="13" r="6.2" fill="url(#l)" stroke="#2C4E80"/>
-<circle cx="13.6" cy="10.6" r="2" fill="#fff" opacity=".85"/>
-<rect x="9" y="21.5" width="14" height="3.4" rx="1.7" fill="#C9C9D6" stroke="#8F8F9E"/></g></svg><span>كاميرا</span></button>
-    <button class="im-bigbtn has-menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FBE6F1"/><stop offset="1" stop-color="#E4B4D2"/></linearGradient></defs>
-<g transform="rotate(-12 16 16)"><rect x="6" y="6" width="20" height="20" rx="3.4" fill="url(#d)" stroke="#B5839F"/>
-<path d="M6.6 9c3 3 18 3 19.4 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".9"/>
-<g fill="#3A2430"><circle cx="11.5" cy="11.5" r="1.9"/><circle cx="20.5" cy="11.5" r="1.9"/><circle cx="16" cy="16" r="1.9"/><circle cx="11.5" cy="20.5" r="1.9"/><circle cx="20.5" cy="20.5" r="1.9"/></g></g></svg><span>ألعاب</span></button>
-    <button class="im-bigbtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE8F7"/></linearGradient>
-<linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F6"/><stop offset="1" stop-color="#9FA0AC"/></linearGradient></defs>
-<g transform="translate(9 4) rotate(6 12 12)"><path d="M2 0h12l6 6v18H2z" fill="url(#pg)" stroke="#7E8EA8"/><path d="M14 0l6 6h-6z" fill="#B9CBE4" stroke="#7E8EA8"/>
-<g stroke="#6E9BC9" stroke-width="1.6"><path d="M5 11h10M5 15h10M5 19h7"/></g></g>
-<path d="M12.5 27.5c-2.6 1.4-5.6.6-6.6-1.6-1-2.2.2-4.2 3-5.6l7.6-3.9c2-1 3.9-.5 4.6 1 .7 1.5 0 3-2 4l-7.4 3.8c-1 .5-1.9.3-2.2-.4-.3-.7.1-1.4 1-1.9l6-3.1" fill="none" stroke="url(#cg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12.5 27.5c-2.6 1.4-5.6.6-6.6-1.6-1-2.2.2-4.2 3-5.6l7.6-3.9c2-1 3.9-.5 4.6 1 .7 1.5 0 3-2 4l-7.4 3.8c-1 .5-1.9.3-2.2-.4-.3-.7.1-1.4 1-1.9l6-3.1" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/></svg><span>إرسال ملف</span></button>
-    <button class="im-bigbtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE9FB"/><stop offset="1" stop-color="#8FC6EC"/></linearGradient></defs>
-<g transform="rotate(-10 14 16)"><rect x="2" y="6" width="20" height="16" rx="1.4" fill="#E7F1FA" stroke="#8FA7BC"/></g>
-<g transform="rotate(6 18 16)"><rect x="8" y="8" width="20" height="16" rx="1.4" fill="#fff" stroke="#8FA7BC"/>
-<rect x="9.4" y="9.4" width="17.2" height="13.2" fill="url(#sky)"/>
-<circle cx="21" cy="13.4" r="2.8" fill="#FFD24A"/>
-<path d="M9.4 22.6l5-6 4 4.2 3-3 4.6 4.8z" fill="#6FBF5A"/>
-<path d="M9.4 10.6h17.2v3H9.4z" fill="#fff" opacity=".35"/></g></svg><span>صور</span></button>
-    <button class="tb-chevron" title="باقي الأدوات"></button>
-  </div>
-  <div class="im-banner" hidden>
-    <svg class="st-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="fy" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFF08A"/><stop offset=".6" stop-color="#FFCC00"/><stop offset="1" stop-color="#E0A400"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#fy)" stroke="#8A6D00"/><circle cx="8" cy="8" r="4.6" fill="#fff" stroke="#2B2B2B" stroke-width=".9"/><path d="M8 5.4V8l2.2 1.5" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-    <span class="st-text">بتظهر دلوقتي أوفلاين لـ ${esc(peer.display)}.</span>
-    <span class="st-actions">
-      <button class="st-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6F07E"/><stop offset=".5" stop-color="#7FC93B"/><stop offset="1" stop-color="#3E8F1C"/></linearGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ag)" stroke="#2F6E12"/><path d="M8 3.6v8.8M3.6 8h8.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>أضف</span></button>
-      <button class="st-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5A79C"/><stop offset=".5" stop-color="#D8453A"/><stop offset="1" stop-color="#9E2A20"/></linearGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ig)" stroke="#7A1A12"/><path d="M3.2 12.8L12.8 3.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>تجاهل</span></button>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><linearGradient id="bc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CBD8E8"/></linearGradient></defs><rect x="1" y="1.5" width="14" height="13" rx="1.6" fill="url(#bc)" stroke="#6E7E92"/><circle cx="8" cy="6" r="2.6" fill="#4A7CC0"/><path d="M3.4 13c0-2.6 2-4.2 4.6-4.2s4.6 1.6 4.6 4.2z" fill="#4A7CC0"/></svg>
-    </span>
-  </div>
-  <div class="im-transcript"></div>
-    <div class="line"><span class="t">2:04 م</span><span class="n own">أحمد:</span> الحمد لله تمام، بجرّب الشكل الجديد</div>
-    <div class="line"><span class="t">2:05 م</span><span class="n other">منى:</span> شكله زي القديم بالظبط <svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><path d="M1.6 5.6h12.8v2.6a2 2 0 0 1-2 2H3.6a2 2 0 0 1-2-2z" fill="#2B2B2B"/><path d="M2.2 6.2h3.6v1.2H2.2z" fill="#fff" opacity=".55"/><path d="M4.9 11.4c1.6 1.6 4.6 1.6 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg> عايز أشوفه على الموبايل</div>
-    <div class="line"><span class="t">2:05 م</span><span class="n own">أحمد:</span> أهو ده اللي كنت عايزه من الأول <svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4.6 7.4h2.2v6.4H4.6z" fill="#FFCC00" stroke="#8A6D00" stroke-width=".7"/><path d="M7.6 13.6V7.8l2.4-4.2c.9.2 1.4.9 1.2 1.9l-.6 2.4h2.9c1 0 1.6.8 1.4 1.8l-1 3.4c-.2.8-.9 1.3-1.7 1.3z" fill="#FFD84A" stroke="#8A6D00" stroke-width=".7"/></svg></div>
-  </div>
-  <div class="im-emorow">
-    <button class="smile emo-btn has-menu" data-smile=":)"><svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.4" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M4.9 9.4c1.6 2.2 4.6 2.2 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg></button>
-    <button class="smile emo-btn" data-smile=":D"><svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.1" r="1.05" fill="#2B2B2B"/><circle cx="10.3" cy="6.1" r="1.05" fill="#2B2B2B"/><path d="M4.4 8.6c1.4 3.4 5.8 3.4 7.2 0z" fill="#7A2B00"/></svg></button>
-    <button class="smile emo-btn" data-smile=";)"><svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><path d="M4.5 6.6c.6-.9 1.8-.9 2.4 0" stroke="#2B2B2B" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="10.4" cy="6.4" r="1.05" fill="#2B2B2B"/><path d="M4.9 9.4c1.6 2.2 4.6 2.2 6.2 0" stroke="#2B2B2B" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg></button>
-    <button class="smile emo-btn" data-smile=":P"><svg class="emo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><radialGradient id="ey" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".55" stop-color="#FFCC00"/><stop offset="1" stop-color="#DDA200"/></radialGradient></defs><circle cx="8" cy="8" r="7" fill="url(#ey)" stroke="#8A6D00"/><circle cx="5.7" cy="6.1" r="1.05" fill="#2B2B2B"/><path d="M10.3 5.4v2" stroke="#2B2B2B" stroke-width="1.3" stroke-linecap="round"/><path d="M4.8 9.2h6.4" stroke="#2B2B2B" stroke-width="1.2" stroke-linecap="round"/><path d="M6.6 9.8h3v3.4a1.5 1.5 0 0 1-3 0z" fill="#E8768A" stroke="#B4485C" stroke-width=".5"/></svg></button>
-    <button class="fmt emo-btn" data-fmt="**"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><text x="10" y="15" font-family="Georgia,serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#3A3A3A">T</text>
-<circle cx="15" cy="14" r="4.2" fill="#E8A600" stroke="#8A6200"/><path d="M13 12.6h4M13 14.4h4M13 16.2h2.6" stroke="#fff" stroke-width=".9"/></svg></button>
-    <button class="buzz emo-btn" data-buzz="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><defs><radialGradient id="bs" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#E8830A"/></radialGradient></defs>
-<g stroke="#E8830A" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.5v2.4M10 16.1v2.4M1.5 10h2.4M16.1 10h2.4M4 4l1.7 1.7M14.3 14.3L16 16M16 4l-1.7 1.7M5.7 14.3L4 16"/></g>
-<circle cx="10" cy="10" r="4.6" fill="url(#bs)" stroke="#C06A00"/></svg></button>
-    <button class="imv-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><defs><linearGradient id="iv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7EE9A"/><stop offset=".5" stop-color="#5FC23A"/><stop offset="1" stop-color="#2C7A18"/></linearGradient></defs>
-<path d="M2 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H2a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="url(#iv)" stroke="#1F5C10"/>
-<path d="M4 5h12v3H4z" fill="#fff" opacity=".5"/>
-<circle cx="7" cy="10.5" r="1.4" fill="#FFE066"/><circle cx="13" cy="10.5" r="1.4" fill="#FFE066"/></svg><span>IMVironment</span></button>
-    <span class="sep"></span>
-    <button class="buddy-btn" title="حجب المستخدم"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><linearGradient id="bc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CBD8E8"/></linearGradient></defs><rect x="1" y="1.5" width="14" height="13" rx="1.6" fill="url(#bc)" stroke="#6E7E92"/><circle cx="8" cy="6" r="2.6" fill="#4A7CC0"/><path d="M3.4 13c0-2.6 2-4.2 4.6-4.2s4.6 1.6 4.6 4.2z" fill="#4A7CC0"/></svg></button>
-  </div>
-  <div class="im-compose">
-    <textarea class="im-input" placeholder="اكتب رسالتك… (Enter يبعت)"></textarea>
-    <div class="im-actions"><button class="btn send">إرسال</button></div>
-    <button class="display-img"><svg class="ph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="ap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9C6D6"/></linearGradient></defs>
-<circle cx="32" cy="24" r="11" fill="url(#ap)" stroke="#9A96AC"/><path d="M8 60c0-13 11-21 24-21s24 8 24 21z" fill="url(#ap)" stroke="#9A96AC"/></svg><span>تغيير صورة العرض</span><i class="chev"></i></button>
-  </div>
-  <div class="im-footer im-foot"></div>
-</section>
-      `;
+      <header class="titlebar" data-drag="1">
+        <span class="tb-left"><span class="logo-badge">T</span><span class="tb-title">${esc(peer.display)} — محادثة</span>
+          <span class="peer-status">${STATUS[peer.status] || ''}</span></span>
+        <span class="tb-btns"><i class="tb-min"></i><i class="tb-max"></i><button class="tb-x" data-close="1" title="إغلاق">✕</button></span>
+      </header>
+      <div class="menubar"><span class="mi">محادثة</span><span class="mi">تعديل</span><span class="mi">ماسنجر</span><span class="mi">مساعدة</span></div>
+      <div class="im-banner" hidden></div>
+      <div class="im-toolbar">
+        <button class="fmt" data-fmt="**" title="عريض"><b>B</b></button>
+        <button class="fmt" data-fmt="__" title="مائل"><i>I</i></button>
+        <span class="sep"></span>
+        <button class="smile" data-smile=":)" title=":)">${EMO[':)']}</button>
+        <button class="smile" data-smile=":D" title=":D">${EMO[':D']}</button>
+        <button class="smile" data-smile=";)" title=";)">${EMO[';)']}</button>
+        <button class="smile" data-smile=":(" title=":(">${EMO[':(']}</button>
+        <button class="smile" data-smile="<3" title="<3">${EMO['<3']}</button>
+        <button class="smile" data-smile=":P" title=":P">${EMO[':P']}</button>
+        <button class="smile" data-smile="8)" title="8)">${EMO['8)']}</button>
+      </div>
+      <div class="im-transcript"></div>
+      <div class="im-compose">
+        <textarea class="im-input" rows="3" placeholder="اكتب رسالتك… (Enter يبعت)"></textarea>
+        <div class="im-actions">
+          <button class="btn buzz">Buzz</button>
+          <button class="btn send">إرسال</button>
+        </div>
+      </div>
+      <div class="im-foot"></div>`;
     $('#imLayer').appendChild(el);
 
     const idx = S.wins.size;
@@ -547,7 +482,7 @@ const EMO = {
       .replace(/\n/g, '<br>');
     const d = mk('div', 'line');
     d.title = hh + ':' + mm;
-    d.innerHTML = `<span class="n ${mine ? 'own' : 'other'}" style="color:${color}">${esc(who)}:</span> ${body}`;
+    d.innerHTML = `<span class="n" style="color:${color}">${esc(who)}:</span> ${body}`;
     w.trans.appendChild(d);
     renderFoot(w, m.at);
   }
