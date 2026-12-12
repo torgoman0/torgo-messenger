@@ -10,7 +10,7 @@
   const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  const S = { token:null, me:null, contacts:[], byId:{}, lastId:0, seen:new Set(), wins:new Map(), timer:null, unread:{}, zTop:10, quiet:false };
+  const S = { token:null, me:null, contacts:[], byId:{}, lastId:0, seen:new Set(), wins:new Map(), timer:null, unread:{}, zTop:10, quiet:false, requests:[], statusMsg:'' };
   const cursorKey = () => 'torgo-cursor-' + (S.me ? S.me.id : 'x');
 
   /* ---------------- backend ---------------- */
@@ -196,8 +196,10 @@
       if (!r || r.error === 'auth') { doLogout(true); return; }
       setNet(true);
       S.contacts = r.contacts || [];
+      S.requests = r.requests || [];
+      S.statusMsg = r.status_msg || '';
       S.byId = {}; S.contacts.forEach(c => S.byId[c.id] = c);
-      renderContacts();
+      renderContacts(); updateReqBadge();
       (r.messages || []).forEach(handleMsg);
       localStorage.setItem(cursorKey(), String(S.lastId));
       S.quiet = false;
@@ -221,7 +223,7 @@
     if (silent) toast('انتهت الجلسة — ادخل تاني');
   }
 
-  $('#logoutBtn').addEventListener('click', () => doLogout(false));
+  const lo = $('#logoutBtn'); if (lo) lo.addEventListener('click', () => doLogout(false));
   $('#refreshBtn').addEventListener('click', () => poll());
   $('#statusSel').addEventListener('change', async e => {
     const st = e.target.value;
@@ -457,6 +459,227 @@
     });
     document.addEventListener('mouseup', () => { on = false; document.body.style.userSelect = ''; });
   }
+
+  /* ---------------- dialogs ---------------- */
+  function dialog(opts){
+    const el = mk('section', 'win dlg-win');
+    el.innerHTML = `
+      <header class="titlebar">
+        <span class="tb-left"><span class="logo-badge">T</span><span class="tb-title">${esc(opts.title)}</span></span>
+        <span class="tb-btns"><button class="tb-x" data-dlg-close="1" title="إغلاق">✕</button></span>
+      </header>
+      <div class="dlg-body">${opts.html || ''}</div>
+      <div class="dlg-foot"></div>`;
+    const foot = el.querySelector('.dlg-foot');
+    function close(){ el.remove(); }
+    (opts.buttons || [{label:'إغلاق'}]).forEach(b => {
+      const btn = mk('button', 'btn' + (b.primary ? ' primary' : ''), esc(b.label));
+      btn.addEventListener('click', async () => {
+        if (b.onClick) { const r = await b.onClick(el); if (r === false) return; }
+        close();
+      });
+      foot.appendChild(btn);
+    });
+    el.querySelector('[data-dlg-close]').addEventListener('click', close);
+    $('#imLayer').appendChild(el);
+    el.style.left = Math.max(8, Math.round((window.innerWidth - 380) / 2) - 20) + 'px';
+    el.style.top  = Math.max(8, 70 + ($('#imLayer').querySelectorAll('.dlg-win').length - 1) * 16) + 'px';
+    if (opts.onOpen) opts.onOpen(el, close);
+    return { el, close };
+  }
+
+  function updateReqBadge(){
+    const btn = $('#reqBtn'); if (!btn) return;
+    let b = btn.querySelector('.req-badge');
+    const n = (S.requests || []).length;
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = mk('span', 'req-badge'); btn.appendChild(b); }
+    b.textContent = n;
+  }
+
+  const REQ_ERR = {
+    no_user:'مفيش حساب بالاسم ده',
+    self:'ده اسمك انت',
+    already:'انتوا أصحاب بالفعل',
+    pending:'الطلب مبعوت قبل كده ومستني موافقته',
+    they_asked:'هو بعتلك طلب — افتح «طلبات الصداقة» ووافق عليه'
+  };
+
+  const A = {
+    signout(){ doLogout(false); },
+
+    messages(){
+      const open = Array.from(S.wins.keys());
+      if (open.length) { focusWin(S.wins.get(open[open.length - 1])); return; }
+      if (!S.contacts.length) { toast('مفيش أصحاب عندك لسه — اضغط «إضافة»'); return; }
+      dialog({
+        title:'الرسائل', html:'<p class="dlg-p">اختار مين تحادثه:</p>',
+        onOpen(el, close){
+          const box = mk('div', 'dlg-list');
+          S.contacts.forEach(c => {
+            const b = mk('button', 'dlg-item', (FACE[c.status] || FACE.offline) + '<span>' + esc(c.display) + '</span>');
+            b.addEventListener('click', () => { close(); openWin(c.id); });
+            box.appendChild(b);
+          });
+          el.querySelector('.dlg-body').appendChild(box);
+        },
+        buttons:[{label:'إغلاق'}]
+      });
+    },
+
+    add(){
+      dialog({
+        title:'إضافة صاحب',
+        html:'<p class="dlg-p">اكتب اسم المستخدم بتاع صاحبك (زي ahmed):</p><input type="text" id="addUser" placeholder="username" spellcheck="false">',
+        buttons:[{label:'إغلاق'}, {label:'ابعت الطلب', primary:true, onClick: async (el) => {
+          const v = el.querySelector('#addUser').value.trim().toLowerCase();
+          if (!v) { toast('اكتب اسم المستخدم'); return false; }
+          try {
+            const r = await rpc('tg_friend_request', { p_token:S.token, p_username:v });
+            if (r && r.error) { toast(REQ_ERR[r.error] || 'مش عارف أبعت الطلب'); return false; }
+            toast('الطلب اتبعت لـ ' + (r && r.to ? r.to.display : v) + ' — مستني موافقته');
+            poll();
+          } catch (e) { toast('مشكلة في الاتصال'); return false; }
+        }}],
+        onOpen(el){ const i = el.querySelector('#addUser'); if (i) i.focus(); }
+      });
+    },
+
+    requests(){
+      const list = S.requests || [];
+      dialog({
+        title:'طلبات الصداقة',
+        html: list.length ? '<p class="dlg-p">الناس اللي عايزة تضيفك:</p>' : '<p class="dlg-p">مفيش طلبات جديدة.</p>',
+        onOpen(el){
+          const box = mk('div', 'dlg-list');
+          list.forEach(rq => {
+            const row = mk('div', 'dlg-row');
+            row.innerHTML = '<span class="nm">' + esc(rq.display) + ' <small>@' + esc(rq.username) + '</small></span>';
+            const ok = mk('button', 'btn primary', 'موافقة');
+            const no = mk('button', 'btn', 'رفض');
+            ok.addEventListener('click', async () => {
+              await rpc('tg_friend_accept', { p_token:S.token, p_from:rq.id });
+              row.remove(); toast('بقيتوا أصحاب'); poll();
+            });
+            no.addEventListener('click', async () => {
+              await rpc('tg_friend_decline', { p_token:S.token, p_from:rq.id });
+              row.remove(); toast('الطلب اترفض'); poll();
+            });
+            row.appendChild(ok); row.appendChild(no);
+            box.appendChild(row);
+          });
+          el.querySelector('.dlg-body').appendChild(box);
+        },
+        buttons:[{label:'إغلاق'}]
+      });
+    },
+
+    edit(){
+      dialog({
+        title:'تعديل بياناتي',
+        html:'<label for="edName">الاسم اللي يظهر لأصحابك:</label><input type="text" id="edName" maxlength="24" value="' + esc(S.me ? S.me.display : '') + '">' +
+             '<label for="edMsg">حالة مكتوبة (اختياري):</label><input type="text" id="edMsg" maxlength="80" value="' + esc(S.statusMsg || '') + '">',
+        buttons:[{label:'إلغاء'}, {label:'حفظ', primary:true, onClick: async (el) => {
+          const name = el.querySelector('#edName').value.trim();
+          const msg = el.querySelector('#edMsg').value.trim();
+          if (!name) { toast('اكتب الاسم'); return false; }
+          try {
+            const r = await rpc('tg_set_profile', { p_token:S.token, p_display:name, p_status_msg:msg });
+            if (!r || r.error) { toast('مش عارف أحفظ'); return false; }
+            S.me.display = r.user.display; S.statusMsg = r.status_msg || '';
+            $('#meName').textContent = S.me.display;
+            const saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
+            saved.user = S.me; localStorage.setItem(SKEY, JSON.stringify(saved));
+            toast('اتحفظ'); poll();
+          } catch (e) { toast('مشكلة في الاتصال'); return false; }
+        }}]
+      });
+    },
+
+    mydetails(){
+      rpc('tg_profile', { p_token:S.token }).then(r => {
+        if (!r || r.error) { toast('مش عارف أجيب البيانات'); return; }
+        const since = r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : '—';
+        dialog({
+          title:'بياناتي',
+          html:'<div class="dlg-prof">' + FACE.online +
+            '<div><div class="pname">' + esc(r.user.display) + '</div>' +
+            '<div class="puser">@' + esc(r.user.username) + '</div>' +
+            '<div class="pmsg">' + (r.status_msg ? esc(r.status_msg) : 'من غير حالة مكتوبة') + '</div></div></div>' +
+            '<table class="dlg-tbl">' +
+            '<tr><td>الحالة</td><td>' + (STATUS[r.user.status] || '') + '</td></tr>' +
+            '<tr><td>أصحاب</td><td>' + r.friends + '</td></tr>' +
+            '<tr><td>طلبات جاية</td><td>' + r.pending_in + '</td></tr>' +
+            '<tr><td>طلبات مبعوتة</td><td>' + r.pending_out + '</td></tr>' +
+            '<tr><td>على البرنامج من</td><td>' + since + '</td></tr>' +
+            '</table>',
+          buttons:[{label:'إغلاق'}, {label:'تعديل', primary:true, onClick:()=>{ setTimeout(A.edit, 10); }}]
+        });
+      });
+    },
+
+    help(){
+      dialog({
+        title:'مساعدة',
+        html:'<div class="dlg-help">' +
+          '<p><b>الدخول:</b> باسم المستخدم وكلمة السر. لو جديد اعمل «حساب جديد».</p>' +
+          '<p><b>الأصحاب:</b> اضغط «إضافة» واكتب اسم المستخدم — الطلب بيوصله وهو يوافق، وبعدها بيظهر في قايمتك.</p>' +
+          '<p><b>الشات:</b> دوس على اسم أي صاحب. Enter بيبعت، وShift+Enter بينزل سطر.</p>' +
+          '<p><b>Buzz:</b> زرار في نافذة الشات — بيهزّ نافذة صاحبك.</p>' +
+          '<p><b>الحالة:</b> متاح / مشغول / بعيد / مخفي من صف «الحالة» تحت.</p>' +
+          '<p><b>رسايل وانت أوفلاين:</b> بتوصل أول ما تفتح البرنامج.</p>' +
+          '</div>',
+        buttons:[{label:'تمام'}]
+      });
+    },
+
+    about(){
+      dialog({
+        title:'عن البرنامج',
+        html:'<div class="dlg-about"><div class="big">TorGo Messenger</div>' +
+          '<div>نسخة 1.2</div><p>شات ويب بشكل الماسنجر القديم: قايمة أصحاب بحالات، نوافذ محادثة، Buzz، وأصوات. ' +
+          'بيفتح من أي جهاز من المتصفح، والبيانات على قاعدة بيانات.</p>' +
+          '<p class="small">الأيقونات والوجوه والأصوات كلها من صنعنا.</p></div>',
+        buttons:[{label:'إغلاق'}]
+      });
+    },
+
+    friends(){
+      const open = Array.from(S.wins.values());
+      if (window.innerWidth <= 760 && open.length) { const w = open[open.length - 1]; w.el.remove(); S.wins.delete(w.peer); renderContacts(); }
+      const bl = $('#buddyList'); if (bl) bl.scrollTop = 0;
+      toast('قايمة الأصحاب: ' + S.contacts.length + ' صاحب');
+    },
+
+    status(){
+      dialog({
+        title:'حالتي',
+        html:'<p class="dlg-p">اختار حالتك:</p><div class="dlg-list" id="stList"></div>',
+        onOpen(el, close){
+          const box = el.querySelector('#stList');
+          ['online','busy','away','invisible'].forEach(st => {
+            const b = mk('button', 'dlg-item' + (($('#statusSel').value === st) ? ' on' : ''), (FACE[st] || FACE.online) + '<span>' + STATUS[st] + '</span>');
+            b.addEventListener('click', async () => {
+              $('#statusSel').value = st;
+              $('#meDot').className = 'dot ' + dotCls(st);
+              try { await rpc('tg_set_status', { p_token:S.token, p_status:st }); toast('حالتك بقت ' + STATUS[st]); poll(); } catch (e) { toast('مش عارف أغير الحالة'); }
+              close();
+            });
+            box.appendChild(b);
+          });
+        },
+        buttons:[{label:'إغلاق'}]
+      });
+    }
+  };
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    e.preventDefault();
+    const fn = A[el.dataset.action];
+    if (fn) fn();
+  });
 
   /* ---------------- boot ---------------- */
   (function boot(){

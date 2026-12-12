@@ -196,3 +196,36 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
   .btn{min-height:30px;font-size:13px}
   .bigbtn span{font-size:11px}
 }
+
+/* ---------- dialogs ---------- */
+.dlg-win{width:380px;height:auto;max-height:80vh;display:flex;flex-direction:column}
+.dlg-body{padding:10px 12px;overflow:auto;background:var(--face);font:11px/1.6 Tahoma}
+.dlg-foot{display:flex;justify-content:flex-end;gap:6px;padding:8px 10px;border-top:1px solid #c8c4b8;background:var(--face)}
+.dlg-p{margin:0 0 6px}
+.dlg-list{display:flex;flex-direction:column;gap:3px;max-height:230px;overflow:auto}
+.dlg-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid transparent;background:none;cursor:pointer;font:11px Tahoma;text-align:right;border-radius:2px;color:#000}
+.dlg-item:hover{background:#e8eefb;border-color:#9db4e6}
+.dlg-item.on{background:#316ac5;color:#fff}
+.dlg-item svg{width:16px;height:16px;flex:0 0 auto}
+.dlg-row{display:flex;align-items:center;gap:6px;padding:3px 4px;border-bottom:1px dotted #d8d4c8}
+.dlg-row .nm{flex:1}
+.dlg-row .nm small{color:#666}
+.dlg-prof{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.dlg-prof svg{width:32px;height:32px}
+.pname{font:bold 12px Tahoma}
+.puser{color:#666;font:10px Tahoma}
+.pmsg{margin-top:2px;color:#333}
+.dlg-tbl{width:100%;border-collapse:collapse;font:11px Tahoma}
+.dlg-tbl td{padding:2px 4px;border-bottom:1px dotted #d8d4c8}
+.dlg-tbl td:first-child{color:#555;width:45%}
+.dlg-help p{margin:0 0 6px;line-height:1.7}
+.dlg-about .big{font:bold 16px Tahoma;color:#0a34be}
+.dlg-about p{margin:6px 0 0;line-height:1.7}
+.dlg-about .small{color:#666;font-size:10px}
+.req-badge{position:absolute;top:-2px;inset-inline-end:-2px;background:#e23b2e;color:#fff;font:9px/12px Tahoma;border-radius:6px;padding:0 4px}
+.sbtn{position:relative}
+@media (max-width:760px){
+  .dlg-win{position:fixed !important;left:8px !important;top:60px !important;width:calc(100% - 16px);max-height:70vh}
+  .dlg-body{font-size:13px}
+  .dlg-item{font-size:13px;padding:8px 6px}
+}
