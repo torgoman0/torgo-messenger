@@ -69,7 +69,7 @@
   const SOUND_KEY = 'torgo-sound';
   let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
   function setSound(on){ soundOn = !!on; localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); renderSoundBtn(); }
-  function renderSoundBtn(){ const b = $('#soundBtn'); if (b) { b.textContent = soundOn ? '🔊' : '🔇'; b.title = soundOn ? 'الصوت شغال — اضغط لتقفله' : 'الصوت مقفول — اضغط تشغله'; } }
+  function renderSoundBtn(){ const b = $('#soundBtn'); if (b) { b.innerHTML = soundOn ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="#2b2b2b"/><path d="M11 5.5c1.4 1.4 1.4 3.6 0 5" stroke="#1a7a1a" fill="none" stroke-width="1.4"/><path d="M12.8 3.6c2.4 2.4 2.4 6.4 0 8.8" stroke="#1a7a1a" fill="none" stroke-width="1.2"/></svg>' : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="#2b2b2b"/><path d="M10.5 6l4 4M14.5 6l-4 4" stroke="#c62828" stroke-width="1.5"/></svg>'; b.title = soundOn ? 'الصوت شغال — اضغط لتقفله' : 'الصوت مقفول — اضغط تشغله'; } }
   function audio(){
     if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
     if (AC.state === 'suspended') AC.resume();

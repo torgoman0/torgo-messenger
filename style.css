@@ -269,9 +269,7 @@ label{display:block;font:11px Tahoma;margin:0 0 2px}
   box-shadow: inset 1px 1px 0 #808080, inset 2px 2px 0 #d8d8d8;
   background:#fff;
 }
-.im-transcript::-webkit-scrollbar{width:16px;height:16px;}
+.im-transcript::-webkit-scrollbar{width:14px;height:14px;}
 .im-transcript::-webkit-scrollbar-track{background:#f0f0f0;border-left:1px solid #a0a0a0;}
 .im-transcript::-webkit-scrollbar-thumb{background:linear-gradient(#fdfdfd,#c8c8c8);border:1px solid #808080;}
-.im-transcript::-webkit-scrollbar-button:single-button{
-  background:#e4e4e4;border:1px solid #808080;display:block;height:16px;width:16px;
-}
+
