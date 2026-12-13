@@ -1154,9 +1154,10 @@
         <button type="button" class="btn call-cam"${withVideo ? '' : ' hidden'}>${esc(ct('الكاميرا'))}</button>
         <button type="button" class="btn primary call-end">${esc(ct('اقفل'))}</button>
       </div>`;
-    el.style.zIndex = 9500;
-    el.style.left = Math.max(8, Math.round((window.innerWidth - 400) / 2) - 20) + 'px';
-    el.style.top = '80px';
+    el.style.zIndex = '99999';
+    el.style.width = '360px';
+    el.style.left = Math.max(8, Math.round((window.innerWidth - 360) / 2)) + 'px';
+    el.style.top = '90px';
     $('#imLayer').appendChild(el);
 
     const remote = el.querySelector('.call-remote');
