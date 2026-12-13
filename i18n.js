@@ -327,6 +327,45 @@
     if (reload !== false) location.reload();
   }
 
+  /* ---- voice and video calls ---- */
+  Object.assign(EN, {
+    'مكالمة صوت': 'Voice call',
+    'مكالمة فيديو': 'Video call',
+    'مكالمة جاية': 'Incoming call',
+    'خيارات الاتصال': 'Call options',
+    'اتصل بـ': 'Call',
+    'كتم الصوت': 'Mute',
+    'شغّل الصوت': 'Unmute',
+    'الكاميرا': 'Camera',
+    'شغّل الكاميرا': 'Camera on',
+    'اقفل': 'Hang up',
+    'قبول': 'Accept',
+    'رفض': 'Decline',
+    'تمام': 'OK',
+    'المكالمة': 'Call',
+    'بندق عليه…': 'Calling…',
+    'بنجهز الخط…': 'Connecting…',
+    'متصل — المكالمة شغالة': 'Connected — the call is live',
+    'الخط واقع… بحاول أرجع': 'The line dropped… trying to get it back',
+    'المكالمة اتقفلت': 'The call ended',
+    'مردش على المكالمة': 'No answer',
+    'مشغول في مكالمة تانية': 'They are on another call',
+    'مش عارف أبدأ المكالمة': 'Could not start the call',
+    'مش عارف أرد على المكالمة': 'Could not answer the call',
+    'محتاج إذن المايك والكاميرا من المتصفح عشان المكالمة تشتغل': 'The browser needs permission to use your mic and camera',
+    'مفيش مايك أو كاميرا متوصلة': 'No microphone or camera found',
+    'مش عارف أفتح المايك': 'Could not open the microphone',
+    'المتصفح ده مش بيدعم المكالمات': 'This browser does not support calls',
+    'فيه مكالمة شغالة بالفعل': 'A call is already running',
+    'مش متاح دلوقتي — المكالمة محتاجة يكون فاتح الماسنجر': 'Not available right now — they need the messenger open',
+    'المكالمة دي صوت بس': 'This is a voice call',
+    'المكالمة سقطت — محدش رد': 'The call ended — no answer',
+    'حد': 'Someone',
+    'بيتصل بيك بمكالمة فيديو': 'is video calling you',
+    'بيتصل بيك بمكالمة صوت': 'is voice calling you',
+    'الشبكة منعت المكالمة تعدي — الاتصال المباشر بينك وبينه مقفول. جرّب شبكة تانية، أو استنى لما نضيف سيرفر وسيط.': 'The network blocked this call. The direct connection between you two could not be made. Try another network, or wait until we add a relay server.'
+  });
+
   window.TG = { t: t, apply: apply, setLang: setLang, lang: function () { return lang; } };
   window.T = t;
 

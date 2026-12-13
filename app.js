@@ -373,6 +373,7 @@
           quickSync();
           poll();
         })
+        .on('broadcast', { event: 'signal' }, (msg) => { onSignal((msg && msg.payload) || {}); })
         .subscribe((status) => {
           window.__rtStatus = status;
           if (status === 'SUBSCRIBED') {
@@ -600,12 +601,26 @@
       b.title = msg || 'لسه مش متاح — جاي قريب';
       b.addEventListener('click', () => toast(b.title));
     });
-    soon('.im-callbar .call-pill, .im-callbar .call-caret, .im-callbar .im-more, .imv, .im-block',
+    soon('.im-callbar .im-more, .imv, .im-block',
          'لسه مش متاح في النسخة الويب — جاي قريب');
     const toolBy = cls => { const i = el.querySelector('.im-tool .' + cls); return i ? i.closest('button') : null; };
     const photosBtn = toolBy('ti-photos'), fileBtn = toolBy('ti-file');
     const plugBtn = toolBy('ti-plug'), camBtn = toolBy('ti-cam'), gamesBtn = toolBy('ti-dice');
-    [plugBtn, camBtn].forEach(b => { if (b) { b.title = 'لسه مش متاح — جاي قريب'; b.addEventListener('click', () => toast(b.title)); } });
+    if (plugBtn) { plugBtn.title = 'لسه مش متاح — جاي قريب'; plugBtn.addEventListener('click', () => toast(plugBtn.title)); }
+    if (camBtn) { camBtn.title = 'مكالمة فيديو'; camBtn.addEventListener('click', () => startCall(w.peer, 'video')); }
+    const callPill = el.querySelector('.im-callbar .call-pill');
+    if (callPill) { callPill.title = 'مكالمة صوت'; callPill.addEventListener('click', () => startCall(w.peer, 'audio')); }
+    const callCaret = el.querySelector('.im-callbar .call-caret');
+    if (callCaret) callCaret.addEventListener('click', () => {
+      dialog({
+        title: 'خيارات الاتصال',
+        html: '<p class="dlg-p">اتصل بـ <b>' + esc((S.byId[w.peer] || {}).display || '') + '</b></p>',
+        buttons: [
+          { label: 'مكالمة صوت', primary: true, onClick: () => { startCall(w.peer, 'audio'); } },
+          { label: 'مكالمة فيديو', onClick: () => { startCall(w.peer, 'video'); } }
+        ]
+      });
+    });
     if (gamesBtn) {
       gamesBtn.title = 'ألعاب';
       gamesBtn.addEventListener('click', () => {
@@ -1088,6 +1103,302 @@
   })();
 
   /* ---------------- dialogs ---------------- */
+  /* ---------------- مكالمات صوت وفيديو (WebRTC — STUN بس) ----------------
+     كل إعدادات ICE في config.js (window.TORGO_ICE) عشان لو حبينا نحط TURN
+     بعدين نغيّر مكان واحد بس ومش نلمس منطق المكالمة. */
+  const CALL = { state:'idle', peer:null, kind:'audio', cid:null, pc:null, stream:null, ui:null, ring:null, resend:null, offer:null };
+  const ct = s => (window.T ? T(s) : s);
+
+  function iceConfig(){
+    const c = window.TORGO_ICE;
+    return (c && c.iceServers && c.iceServers.length) ? c : { iceServers: [] };
+  }
+
+  async function rtSignal(peerId, payload){
+    const cfg = window.TORGO_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.anonKey || !peerId || !S.me) return;
+    const peer = S.byId[peerId];
+    const topic = 'tg:' + ((peer && peer.rt) || peerId);
+    const body = Object.assign({ from:S.me.id, name:S.me.display }, payload);
+    if (body.cid === undefined) body.cid = CALL.cid;
+    try {
+      await fetch(cfg.supabaseUrl + '/realtime/v1/api/broadcast', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', apikey:cfg.anonKey, Authorization:'Bearer ' + cfg.anonKey },
+        body: JSON.stringify({ messages: [{ topic: topic, event: 'signal', payload: body }] })
+      });
+    } catch (e) {}
+  }
+
+  function callStatus(txt){
+    if (!CALL.ui) return;
+    const s = CALL.ui.querySelector('.call-status');
+    if (s) s.textContent = txt;
+  }
+
+  function openCallWin(title, kind, withVideo){
+    const el = mk('section', 'win call-win ' + (withVideo ? 'call-video' : 'call-audio'));
+    el.innerHTML = `
+      <header class="titlebar">
+        <span class="tb-left"><span class="logo-badge">T</span><span class="tb-title">${esc(title)}</span></span>
+        <span class="tb-btns"><button class="tb-x" data-call-x="1" title="${esc(ct('إغلاق'))}">✕</button></span>
+      </header>
+      <div class="call-stage">
+        <video class="call-remote" autoplay playsinline></video>
+        <video class="call-local" autoplay playsinline muted></video>
+        <div class="call-face"></div>
+        <div class="call-status"></div>
+      </div>
+      <div class="call-foot">
+        <button type="button" class="btn call-mute">${esc(ct('كتم الصوت'))}</button>
+        <button type="button" class="btn call-cam"${withVideo ? '' : ' hidden'}>${esc(ct('الكاميرا'))}</button>
+        <button type="button" class="btn primary call-end">${esc(ct('اقفل'))}</button>
+      </div>`;
+    el.style.zIndex = 9500;
+    el.style.left = Math.max(8, Math.round((window.innerWidth - 400) / 2) - 20) + 'px';
+    el.style.top = '80px';
+    $('#imLayer').appendChild(el);
+
+    const remote = el.querySelector('.call-remote');
+    const local = el.querySelector('.call-local');
+    el.querySelector('[data-call-x]').addEventListener('click', () => endCall(true));
+
+    const muteBtn = el.querySelector('.call-mute');
+    muteBtn.addEventListener('click', () => {
+      if (!CALL.stream) return;
+      const tr = CALL.stream.getAudioTracks()[0];
+      if (!tr) return;
+      tr.enabled = !tr.enabled;
+      muteBtn.textContent = tr.enabled ? ct('كتم الصوت') : ct('شغّل الصوت');
+      muteBtn.classList.toggle('on', !tr.enabled);
+    });
+    const camBtn = el.querySelector('.call-cam');
+    camBtn.addEventListener('click', () => {
+      if (!CALL.stream) return;
+      const tr = CALL.stream.getVideoTracks()[0];
+      if (!tr) { toast(ct('المكالمة دي صوت بس')); return; }
+      tr.enabled = !tr.enabled;
+      camBtn.textContent = tr.enabled ? ct('الكاميرا') : ct('شغّل الكاميرا');
+      camBtn.classList.toggle('on', !tr.enabled);
+      local.classList.toggle('off', !tr.enabled);
+    });
+    el.querySelector('.call-end').addEventListener('click', () => endCall(true));
+
+    el.setLocal = s => { try { local.srcObject = s; } catch (e) {} };
+    el.setRemote = s => {
+      try { remote.srcObject = s; } catch (e) {}
+      remote.play && remote.play().catch(() => {});
+    };
+    return el;
+  }
+
+  function callFace(url){
+    if (!CALL.ui) return;
+    const f = CALL.ui.querySelector('.call-face');
+    if (f && url) { f.style.backgroundImage = 'url("' + url + '")'; }
+  }
+
+  function callArmTimeout(){
+    if (CALL.ring) clearTimeout(CALL.ring);
+    CALL.ring = setTimeout(() => {
+      if (CALL.state !== 'active') {
+        callFailed(ct('الشبكة منعت المكالمة تعدي — الاتصال المباشر بينك وبينه مقفول. جرّب شبكة تانية، أو استنى لما نضيف سيرفر وسيط.'));
+      }
+    }, 22000);
+  }
+
+  function callFailed(msg){
+    const was = CALL.state;
+    endCall(false);
+    if (msg) {
+      toast(msg);
+      dialog({ title: ct('المكالمة'), html: '<p class="dlg-p">' + esc(msg) + '</p>', buttons: [{ label: ct('تمام') }] });
+    }
+    return was;
+  }
+
+  function endCall(notify){
+    const peer = CALL.peer, cid = CALL.cid;
+    if (CALL.ring) { clearTimeout(CALL.ring); CALL.ring = null; }
+    if (CALL.resend) { clearInterval(CALL.resend); CALL.resend = null; }
+    if (CALL.pc) {
+      try {
+        CALL.pc.ontrack = null; CALL.pc.onicecandidate = null; CALL.pc.onconnectionstatechange = null;
+        CALL.pc.close();
+      } catch (e) {}
+      CALL.pc = null;
+    }
+    if (CALL.stream) { CALL.stream.getTracks().forEach(tr => { try { tr.stop(); } catch (e) {} }); CALL.stream = null; }
+    if (CALL.ui) { CALL.ui.remove(); CALL.ui = null; }
+    CALL.state = 'idle'; CALL.peer = null; CALL.cid = null; CALL.offer = null;
+    if (notify && peer && cid) rtSignal(peer, { kind:'bye', cid: cid });
+  }
+
+  function onConnState(pc){
+    const st = pc.connectionState || pc.iceConnectionState;
+    if (st === 'connected' || st === 'completed') {
+      if (CALL.ring) { clearTimeout(CALL.ring); CALL.ring = null; }
+      if (CALL.resend) { clearInterval(CALL.resend); CALL.resend = null; }
+      CALL.state = 'active';
+      callStatus(ct('متصل — المكالمة شغالة'));
+    } else if (st === 'failed') {
+      callFailed(ct('الشبكة منعت المكالمة تعدي — الاتصال المباشر بينك وبينه مقفول. جرّب شبكة تانية، أو استنى لما نضيف سيرفر وسيط.'));
+    } else if (st === 'disconnected') {
+      callStatus(ct('الخط واقع… بحاول أرجع'));
+      callArmTimeout();
+    } else if (st === 'closed') {
+      if (CALL.state !== 'idle') callFailed(ct('المكالمة اتقفلت'));
+    }
+  }
+
+  async function getCallMedia(kind){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast(ct('المتصفح ده مش بيدعم المكالمات'));
+      return null;
+    }
+    const want = kind === 'video' ? { audio:true, video:{ width:{ ideal:640 }, height:{ ideal:480 } } } : { audio:true, video:false };
+    try { return await navigator.mediaDevices.getUserMedia(want); }
+    catch (e) {
+      const n = e && e.name;
+      if (n === 'NotAllowedError' || n === 'SecurityError') toast(ct('محتاج إذن المايك والكاميرا من المتصفح عشان المكالمة تشتغل'));
+      else if (n === 'NotFoundError' || n === 'OverconstrainedError') toast(ct('مفيش مايك أو كاميرا متوصلة'));
+      else toast(ct('مش عارف أفتح المايك'));
+      return null;
+    }
+  }
+
+  function callTitle(peer, kind){ return (peer.display || '') + ' — ' + (kind === 'video' ? ct('مكالمة فيديو') : ct('مكالمة صوت')); }
+
+  async function startCall(peerId, kind){
+    if (CALL.state !== 'idle') { toast(ct('فيه مكالمة شغالة بالفعل')); return; }
+    const peer = S.byId[peerId];
+    if (!peer) { toast(ct('الحساب ده مش موجود')); return; }
+    if (!window.RTCPeerConnection) { toast(ct('المتصفح ده مش بيدعم المكالمات')); return; }
+    if (peer.status === 'offline') { toast(ct('مش متاح دلوقتي — المكالمة محتاجة يكون فاتح الماسنجر')); return; }
+
+    const stream = await getCallMedia(kind);
+    if (!stream) return;
+
+    CALL.state = 'calling'; CALL.peer = peerId; CALL.kind = kind;
+    CALL.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    CALL.stream = stream;
+
+    const ui = openCallWin(callTitle(peer, kind), kind, kind === 'video');
+    CALL.ui = ui;
+    ui.setLocal(stream);
+    callStatus(ct('بندق عليه…'));
+    if (peer.avatar) fetchMedia(peer.avatar).then(u => { if (u) callFace(u); });
+
+    const pc = new RTCPeerConnection(iceConfig());
+    CALL.pc = pc;
+    stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+    pc.onicecandidate = ev => { if (ev.candidate) rtSignal(peerId, { kind:'ice', c: (ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate) }); };
+    pc.ontrack = ev => { ui.setRemote(ev.streams[0] || new MediaStream([ev.track])); };
+    pc.onconnectionstatechange = () => onConnState(pc);
+
+    try {
+      const off = await pc.createOffer();
+      await pc.setLocalDescription(off);
+      CALL.offer = { kind:'offer', media:kind, sdp:pc.localDescription.sdp, type:pc.localDescription.type };
+      await rtSignal(peerId, CALL.offer);
+    } catch (e) {
+      callFailed(ct('مش عارف أبدأ المكالمة'));
+      return;
+    }
+    /* لو الرسالة ضاعت في السكة، بنعيد النداء كل ٤ ثواني لحد ما يرد */
+    CALL.resend = setInterval(() => {
+      if (CALL.state === 'calling' && CALL.offer && CALL.peer) rtSignal(CALL.peer, CALL.offer);
+    }, 4000);
+    callArmTimeout();
+  }
+
+  function incomingCall(pl){
+    const who = S.byId[pl.from];
+    const name = (who && who.display) || pl.name || ct('حد');
+    CALL.state = 'incoming'; CALL.peer = pl.from; CALL.kind = pl.media === 'video' ? 'video' : 'audio';
+    CALL.cid = pl.cid; CALL.offer = { kind:'offer', media:pl.media, sdp:pl.sdp, type:pl.type };
+    const d = dialog({
+      title: ct('مكالمة جاية'),
+      html: '<p class="dlg-p"><b>' + esc(name) + '</b> ' + esc(pl.media === 'video' ? ct('بيتصل بيك بمكالمة فيديو') : ct('بيتصل بيك بمكالمة صوت')) + '</p>',
+      buttons: [
+        { label: ct('قبول'), primary: true, onClick: () => { acceptCall(); } },
+        { label: ct('رفض'), onClick: () => { declineCall(); } }
+      ],
+      onOpen: (el, close) => { el._callClose = close; CALL.ui = el; }
+    });
+    CALL.ui = d.el;
+    if (who && who.avatar) fetchMedia(who.avatar).then(u => { if (u) { const f = d.el.querySelector('.dlg-body'); if (f) f.style.backgroundImage = 'url("' + u + '")'; } });
+    /* لو محدش رد في ٣٠ ثانية، المكالمة تسقط لوحدها */
+    CALL.ring = setTimeout(() => { if (CALL.state === 'incoming') { declineCall(); toast(ct('المكالمة سقطت — محدش رد')); } }, 30000);
+  }
+
+  function declineCall(){
+    if (CALL.state !== 'incoming') return;
+    const peer = CALL.peer, cid = CALL.cid;
+    if (CALL.ring) { clearTimeout(CALL.ring); CALL.ring = null; }
+    if (CALL.ui) { CALL.ui.remove(); CALL.ui = null; }
+    CALL.state = 'idle'; CALL.peer = null; CALL.cid = null; CALL.offer = null;
+    rtSignal(peer, { kind:'decline', cid: cid });
+  }
+
+  async function acceptCall(){
+    if (CALL.state !== 'incoming' || !CALL.offer) return;
+    const peerId = CALL.peer, cid = CALL.cid, offer = CALL.offer, kind = CALL.kind;
+    if (CALL.ring) { clearTimeout(CALL.ring); CALL.ring = null; }
+    if (CALL.ui) { CALL.ui.remove(); CALL.ui = null; }
+
+    const stream = await getCallMedia(kind);
+    if (!stream) { rtSignal(peerId, { kind:'decline', cid: cid }); CALL.state = 'idle'; CALL.peer = null; CALL.cid = null; return; }
+    CALL.stream = stream;
+    const peer = S.byId[peerId] || { display: '' };
+    const ui = openCallWin(callTitle(peer, kind), kind, kind === 'video');
+    CALL.ui = ui;
+    ui.setLocal(stream);
+    callStatus(ct('بنجهز الخط…'));
+    if (peer.avatar) fetchMedia(peer.avatar).then(u => { if (u) callFace(u); });
+
+    const pc = new RTCPeerConnection(iceConfig());
+    CALL.pc = pc;
+    stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+    pc.onicecandidate = ev => { if (ev.candidate) rtSignal(peerId, { kind:'ice', cid:cid, c: (ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate) }); };
+    pc.ontrack = ev => { ui.setRemote(ev.streams[0] || new MediaStream([ev.track])); };
+    pc.onconnectionstatechange = () => onConnState(pc);
+
+    try {
+      await pc.setRemoteDescription({ type: offer.type || 'offer', sdp: offer.sdp });
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await rtSignal(peerId, { kind:'answer', cid:cid, sdp:pc.localDescription.sdp, type:pc.localDescription.type });
+    } catch (e) {
+      callFailed(ct('مش عارف أرد على المكالمة'));
+      return;
+    }
+    callArmTimeout();
+  }
+
+  async function onSignal(pl){
+    if (!pl || !pl.from || !S.me || pl.from === S.me.id) return;
+    if (pl.kind === 'offer') {
+      if (CALL.state === 'incoming' && pl.cid === CALL.cid) return;   /* نفس النداء مكرر */
+      if (CALL.state !== 'idle') { rtSignal(pl.from, { kind:'busy', cid: pl.cid }); return; }
+      incomingCall(pl);
+      return;
+    }
+    if (pl.kind === 'answer') {
+      if (CALL.pc && pl.cid === CALL.cid && CALL.state === 'calling') {
+        try { await CALL.pc.setRemoteDescription({ type:'answer', sdp: pl.sdp }); } catch (e) {}
+      }
+      return;
+    }
+    if (pl.kind === 'ice') {
+      if (CALL.pc && pl.cid === CALL.cid && pl.c) { try { await CALL.pc.addIceCandidate(pl.c); } catch (e) {} }
+      return;
+    }
+    if (pl.kind === 'decline') { if (pl.cid === CALL.cid && CALL.state === 'calling') callFailed(ct('مردش على المكالمة')); return; }
+    if (pl.kind === 'busy') { if (pl.cid === CALL.cid && CALL.state === 'calling') callFailed(ct('مشغول في مكالمة تانية')); return; }
+    if (pl.kind === 'bye') { if (CALL.state !== 'idle') { callFailed(ct('المكالمة اتقفلت')); } return; }
+  }
+
   function dialog(opts){
     const el = mk('section', 'win dlg-win');
     el.innerHTML = `

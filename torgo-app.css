@@ -79,3 +79,15 @@ body.tg-resizing, body.tg-resizing *{user-select:none !important}
 .im-win .im-rail.has-pic .im-rail-top::before{display:none}
 .im-win .im-rail.has-pic .im-rail-txt{display:none}
 .im-win .im-rail.has-pic .im-rail-top{border-style:solid;border-color:#c9cbc2}
+
+/* ---------- call window (voice / video) ---------- */
+.call-win{position:absolute;width:360px;display:flex;flex-direction:column}
+.call-stage{position:relative;height:210px;background:#12120f;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.call-remote{width:100%;height:100%;object-fit:cover;background:#12120f}
+.call-local{position:absolute;inset-inline-end:6px;bottom:6px;width:88px;height:66px;object-fit:cover;border:1px solid #6f6f68;background:#000}
+.call-local.off{opacity:0}
+.call-face{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none;opacity:.9}
+.call-audio .call-remote,.call-audio .call-local{display:none}
+.call-status{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:11px Tahoma,"Segoe UI",Arial;color:#eee;text-shadow:0 1px 2px #000}
+.call-foot{display:flex;gap:6px;justify-content:center;padding:7px;background:#e8e9e2;border-top:1px solid #c9cbc2}
+.call-foot .btn.on{background:#ffd591;border-color:#c79a4e}
