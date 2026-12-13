@@ -1623,11 +1623,31 @@
              '<select id="setLang" class="status-sel" style="height:22px">' +
              '<option value="ar"' + (cur === 'ar' ? ' selected' : '') + '>العربية</option>' +
              '<option value="en"' + (cur === 'en' ? ' selected' : '') + '>English (U.S.)</option>' +
-             '</select>',
+             '</select>' +
+             '<p class="dlg-p" style="margin-top:12px">الجلسات:</p>' +
+             '<button class="dlg-item" id="setOutAll">تسجيل الخروج من كل الأجهزة</button>' +
+             '<p class="dlg-p" style="color:#555;margin-top:4px">لو حسابك مفتوح على جهاز تاني، ده بيقفل الجلسات كلها. هتحتاج تكتب كلمة السر تاني هنا كمان.</p>',
         buttons:[{label:'إغلاق'}],
         onOpen(el){
           const sel = el.querySelector('#setLang');
           if (sel) sel.addEventListener('change', () => { if (window.TG) TG.setLang(sel.value); });
+          const b = el.querySelector('#setOutAll');
+          if (b) b.addEventListener('click', async () => {
+            if (b.dataset.armed !== '1') {
+              b.dataset.armed = '1';
+              b.textContent = 'متأكد؟ اضغط تاني';
+              setTimeout(() => { if (b.isConnected && b.dataset.armed === '1') { b.dataset.armed = ''; b.textContent = 'تسجيل الخروج من كل الأجهزة'; } }, 6000);
+              return;
+            }
+            b.disabled = true;
+            b.textContent = 'بيتم...';
+            try {
+              const r = await rpc('tg_logout_all', { p_token:S.token });
+              if (!r || r.error) { toast('مش عارف أقفل الجلسات — جرّب تاني'); b.disabled = false; b.dataset.armed = ''; b.textContent = 'تسجيل الخروج من كل الأجهزة'; return; }
+              toast('اتقفلت كل الجلسات — ادخل تاني بكلمة السر');
+              setTimeout(() => doLogout(true), 700);
+            } catch (e) { toast('مشكلة في الاتصال'); b.disabled = false; b.dataset.armed = ''; b.textContent = 'تسجيل الخروج من كل الأجهزة'; }
+          });
         }
       });
     },
