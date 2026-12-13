@@ -92,32 +92,34 @@
     o.connect(g); g.connect(ac.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
-  const playMsg   = () => { if (!soundOn) return; tone(1318.5, 0, 0.09, 'sine', 0.13); tone(1760, 0.07, 0.17, 'sine', 0.12); };
+  /* أصوات الماسنجر الكلاسيكي: بنحمّلها من sounds.js (WAV صغيرة جوه الملف) */
+  const SNDBUF = {};
+  function playSnd(name, vol){
+    if (!soundOn) return;
+    const src = window.TORGO_SOUNDS && window.TORGO_SOUNDS[name];
+    if (!src) return;
+    const ac = audio(); if (!ac) return;
+    const fire = () => {
+      const b = SNDBUF[name]; if (!b) return;
+      try {
+        const node = ac.createBufferSource(); node.buffer = b;
+        const g = ac.createGain(); g.gain.value = (vol === undefined ? 1 : vol);
+        node.connect(g); g.connect(ac.destination); node.start(0);
+      } catch (e) {}
+    };
+    if (SNDBUF[name]) { fire(); return; }
+    fetch(src).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab))
+      .then(buf => { SNDBUF[name] = buf; fire(); })
+      .catch(() => {});
+  }
+  const playMsg   = () => playSnd('chimeup');          /* رسالة داخلة */
+  const playSend  = () => playSnd('pow', 0.45);        /* رسالة طالعة */
+  const playOnline  = () => playSnd('knock');          /* صاحب دخل */
+  const playOffline = () => playSnd('door');           /* صاحب خرج */
   const playLogin = () => { if (!soundOn) return; tone(523.3, 0, 0.11); tone(659.3, 0.1, 0.11); tone(784, 0.2, 0.16); };
   function playBuzz(){
-    if (!soundOn) return;
-    const ac = audio(); if (!ac) return;
-    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
-    const t0 = ac.currentTime;
-    const dur = 0.95;
-    const o1 = ac.createOscillator(), o2 = ac.createOscillator();
-    const g = ac.createGain(), trem = ac.createGain();
-    o1.type = 'sawtooth'; o1.frequency.value = 108;
-    o2.type = 'square';   o2.frequency.value = 54;
-    const lfo = ac.createOscillator(), lfoGain = ac.createGain();
-    lfo.type = 'square'; lfo.frequency.value = 16;
-    lfoGain.gain.value = 0.5;
-    trem.gain.value = 0.5;
-    lfo.connect(lfoGain); lfoGain.connect(trem.gain);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.30, t0 + 0.03);
-    g.gain.setValueAtTime(0.30, t0 + dur - 0.08);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o1.connect(trem); o2.connect(trem);
-    trem.connect(g); g.connect(ac.destination);
-    o1.start(t0); o2.start(t0); lfo.start(t0);
-    o1.stop(t0 + dur); o2.stop(t0 + dur); lfo.stop(t0 + dur);
-    if (navigator.vibrate) navigator.vibrate([220, 80, 220, 80, 220]);
+    playSnd('doorbell');
+    if (soundOn && navigator.vibrate) navigator.vibrate([220, 80, 220, 80, 220]);
   }
 
   /* ---------------- ui helpers ---------------- */
@@ -421,6 +423,17 @@
       const r = await rpc('tg_poll', { p_token:S.token, p_since:S.cursor });
       if (!r || r.error === 'auth') { doLogout(true); return; }
       setNet(true);
+      const prevSt = S.prevStatus || {};
+      (r.contacts || []).forEach(c => {
+        const was = prevSt[c.id];
+        if (!was || was === c.status) return;
+        const wasOff = (was === 'offline' || was === 'invisible');
+        const nowOff = (c.status === 'offline' || c.status === 'invisible');
+        if (wasOff && !nowOff) playOnline();
+        else if (!wasOff && nowOff) playOffline();
+      });
+      S.prevStatus = {};
+      (r.contacts || []).forEach(c => { S.prevStatus[c.id] = c.status; });
       S.contacts = r.contacts || [];
       S.requests = r.requests || [];
       S.statusMsg = r.status_msg || '';
@@ -1019,6 +1032,7 @@
         toast('الرسالة مش اتبعتت — النص رجع في الخانة');
         return;
       }
+      if (kind === 'buzz') playBuzz(); else playSend();
       rtPing(w.peer);
       await poll();
     } catch (e) { toast('مشكلة في الاتصال'); }
