@@ -254,7 +254,9 @@
     if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
     return (n / (1024 * 1024)).toFixed(1) + ' MB';
   }
-  function dataUrl(mime, b64){ return 'data:' + (mime || 'application/octet-stream') + ';base64,' + b64; }
+  /* postgres بيرجّع base64 فيه سطور جديدة، والسطور دي بتخلي url("...") باطل
+     في الـ CSS فالصورة ماكانتش بترسم جوه نافذة المحادثة */
+  function dataUrl(mime, b64){ return 'data:' + (mime || 'application/octet-stream') + ';base64,' + String(b64 || '').replace(/\s+/g, ''); }
 
   async function fetchMedia(id){
     if (MEDIA[id]) return MEDIA[id];
@@ -488,18 +490,6 @@
       const c = S.byId[w.peer];
       if (c) updateWinHeader(w, c);
       paintAvatar(w);
-      const av = c && AV[c.id];
-      if (av) {
-        const pf = w.el.querySelector('.pres-face');
-        if (pf) { pf.style.backgroundImage = 'url("' + av + '")'; pf.style.backgroundSize = 'cover'; pf.style.backgroundPosition = 'center'; }
-        const tm = w.el.querySelector('.tb-mark');
-        if (tm) { tm.style.backgroundImage = 'url("' + av + '")'; tm.style.backgroundSize = 'cover'; }
-      }
-      const mine = S.me && AV[S.me.id];
-      if (mine) {
-        const rail = w.el.querySelector('.im-rail');
-        if (rail) { rail.style.backgroundImage = 'url("' + mine + '")'; rail.style.backgroundSize = 'cover'; rail.style.backgroundPosition = 'center'; }
-      }
     });
     S.contacts.forEach(c => { if (c.avatar && !AV[c.id]) loadAvatar(c); });
     if (S.me && S.me.avatar && !AV[S.me.id]) loadAvatar(S.me);
@@ -659,6 +649,7 @@
         S.me.avatar = r.avatar;
         AV[S.me.id] = dataUrl(up.mime, up.b64);
         const me = $('#meAvatar'); if (me) { me.style.backgroundImage = 'url("' + AV[S.me.id] + '")'; me.style.backgroundSize = 'cover'; }
+        paintMyPic(w, AV[S.me.id]);
         paintAvatar(w);
         toast('صورة العرض اتغيرت');
         poll();
@@ -769,9 +760,19 @@
     });
     if (S.me && S.me.avatar) fetchMedia(S.me.avatar).then(url => {
       if (!url) return;
-      const rail = w.el.querySelector('.im-rail');
-      if (rail) { rail.style.backgroundImage = 'url("' + url + '")'; rail.style.backgroundSize = 'cover'; rail.style.backgroundPosition = 'center'; }
+      paintMyPic(w, url);
     });
+  }
+  /* صورتك انت في مربع «تغيير صورة العرض» */
+  function paintMyPic(w, url){
+    const box = w.el.querySelector('.im-rail-top') || w.el.querySelector('.im-rail');
+    if (!box || !url) return;
+    box.style.backgroundImage = 'url("' + url + '")';
+    box.style.backgroundSize = 'contain';
+    box.style.backgroundPosition = 'center';
+    box.style.backgroundRepeat = 'no-repeat';
+    const rail = w.el.querySelector('.im-rail');
+    if (rail) rail.classList.add('has-pic');
   }
 
   function updateWinHeader(w, c){

@@ -74,3 +74,8 @@ body.tg-resizing, body.tg-resizing *{user-select:none !important}
 .inv-item{margin:2px 0; font:11px Tahoma}
 .inv-item small{color:#666}
 .inv-tag{margin-inline-start:6px; color:#0a34ba}
+
+/* لما تكون فيه صورة عرض حقيقية: شيل السيلويت والنص من المربع */
+.im-win .im-rail.has-pic .im-rail-top::before{display:none}
+.im-win .im-rail.has-pic .im-rail-txt{display:none}
+.im-win .im-rail.has-pic .im-rail-top{border-style:solid;border-color:#c9cbc2}
