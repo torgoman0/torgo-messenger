@@ -1274,7 +1274,6 @@
     const peer = S.byId[peerId];
     if (!peer) { toast(ct('الحساب ده مش موجود')); return; }
     if (!window.RTCPeerConnection) { toast(ct('المتصفح ده مش بيدعم المكالمات')); return; }
-    if (peer.status === 'offline') { toast(ct('مش متاح دلوقتي — المكالمة محتاجة يكون فاتح الماسنجر')); return; }
 
     const stream = await getCallMedia(kind);
     if (!stream) return;
