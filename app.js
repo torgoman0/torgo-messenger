@@ -129,20 +129,39 @@
   const STATUS = { online:'متاح', busy:'مشغول', away:'بعيد', invisible:'مخفي', offline:'أوفلاين' };
   const dotCls = st => (st === 'offline' ? 'offline' : st);
 
+  /* ---------------- invite link ---------------- */
+  const INVITE = (function(){
+    try {
+      const v = new URLSearchParams(location.search).get('invite');
+      return v ? String(v).trim().toLowerCase().slice(0, 20) : '';
+    } catch (e) { return ''; }
+  })();
+
+  function showInviteNote(){
+    const note = $('#inviteNote');
+    if (!note) return;
+    if (!INVITE) { note.hidden = true; note.textContent = ''; return; }
+    note.hidden = false;
+    note.textContent = (window.T ? T('دعاك') : 'دعاك') + ' ' + INVITE + ' — ' +
+      (window.T ? T('اعمل حسابك وهتلاقي طلب صداقة منه مستنيك') : 'اعمل حسابك وهتلاقي طلب صداقة منه مستنيك');
+  }
+
   /* ---------------- auth screens ---------------- */
   const showLogin = () => {
     $('#loginWin').classList.remove('hidden');
+    if (INVITE) { toRegisterScreen(); }
     $('#buddyWin').classList.add('hidden');
     $('#imLayer').innerHTML = '';
     S.wins.clear();
   };
 
-  $('#toRegister').addEventListener('click', e => {
-    e.preventDefault();
+  function toRegisterScreen(){
     $('#loginForm').classList.add('hidden'); $('#regForm').classList.remove('hidden');
     $('#toRegister').classList.add('hidden'); $('#toLogin').classList.remove('hidden');
-    $('#regName').focus();
-  });
+    showInviteNote();
+    const f = $('#regName'); if (f) f.focus();
+  }
+  $('#toRegister').addEventListener('click', e => { e.preventDefault(); toRegisterScreen(); });
   $('#toLogin').addEventListener('click', e => {
     e.preventDefault();
     $('#regForm').classList.add('hidden'); $('#loginForm').classList.remove('hidden');
@@ -211,7 +230,7 @@
     const btn = $('#regBtn'); btn.disabled = true; btn.textContent = 'بيتعمل…';
     try {
       const h = await pbkdf2(p1);
-      const r = await rpc('tg_register', { p_username:user, p_display:name, p_hash:h.hash, p_salt:h.salt, p_iter:h.iter });
+      const r = await rpc('tg_register', { p_username:user, p_display:name, p_hash:h.hash, p_salt:h.salt, p_iter:h.iter, p_invite:INVITE || null });
       if (!r || r.error) {
         err.textContent = r && r.error === 'taken' ? 'الاسم ده محجوز، جرّب غيره' : 'مش عارف أعمل الحساب';
         return;
@@ -1144,9 +1163,16 @@
     },
 
     add(){
+      const link = location.origin + location.pathname + '?invite=' + ((S.me && S.me.username) || '');
       dialog({
         title:'إضافة صاحب',
-        html:'<p class="dlg-p">اكتب اسم المستخدم بتاع صاحبك (زي ahmed):</p><input type="text" id="addUser" placeholder="username" spellcheck="false">',
+        html:'<p class="dlg-p">اكتب اسم المستخدم بتاع صاحبك (زي ahmed):</p><input type="text" id="addUser" placeholder="username" spellcheck="false">' +
+             '<hr class="dlg-sep">' +
+             '<p class="dlg-p"><b>لينك الدعوة بتاعك:</b></p>' +
+             '<div class="inv-row"><input type="text" id="inviteLink" readonly value="' + esc(link) + '"><button type="button" class="btn" id="copyInvite">انسخ</button></div>' +
+             '<p class="dlg-p dlg-dim">أي حد يدخل من اللينك ده ويعمل حساب، بيبعتلك طلب صداقة لوحده.</p>' +
+             '<p class="dlg-p"><b>اللي دخلوا من لينكك:</b></p>' +
+             '<div id="inviteWho" class="dlg-dim">بيتحمّل…</div>',
         buttons:[{label:'إغلاق'}, {label:'ابعت الطلب', primary:true, onClick: async (el) => {
           const v = el.querySelector('#addUser').value.trim().toLowerCase();
           if (!v) { toast('اكتب اسم المستخدم'); return false; }
@@ -1158,7 +1184,30 @@
             poll();
           } catch (e) { toast('مشكلة في الاتصال'); return false; }
         }}],
-        onOpen(el){ const i = el.querySelector('#addUser'); if (i) i.focus(); }
+        onOpen(el){
+          const i = el.querySelector('#addUser'); if (i) i.focus();
+          const cp = el.querySelector('#copyInvite');
+          if (cp) cp.addEventListener('click', async () => {
+            const box = el.querySelector('#inviteLink');
+            try { await navigator.clipboard.writeText(box.value); }
+            catch (e) { box.select(); document.execCommand('copy'); }
+            cp.textContent = 'اتنسخ';
+            setTimeout(() => { cp.textContent = 'انسخ'; }, 1500);
+          });
+          const who = el.querySelector('#inviteWho');
+          rpc('tg_invites', { p_token:S.token }).then(r => {
+            if (!who) return;
+            const list = (r && r.invited) || [];
+            if (!list.length) { who.textContent = 'مفيش حد دخل من لينكك لسه'; return; }
+            who.innerHTML = '';
+            list.forEach(u => {
+              const row = mk('div', 'inv-item');
+              row.innerHTML = '<b>' + esc(u.display) + '</b> <small>@' + esc(u.username) + '</small> ' +
+                '<span class="inv-tag">' + (u.friend ? 'صاحب بالفعل' : (u.pending ? 'طلب صداقة مبعوت' : 'لسه مش صاحب')) + '</span>';
+              who.appendChild(row);
+            });
+          }).catch(() => { if (who) who.textContent = 'مش عارف أجيب القايمة'; });
+        }
       });
     },
 

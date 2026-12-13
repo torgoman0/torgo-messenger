@@ -175,6 +175,19 @@
     'تعادل': 'Draw',
     ' بدأ لعبة XO': ' started a game of XO',
 
+    'دعاك': 'You were invited by',
+    'اعمل حسابك وهتلاقي طلب صداقة منه مستنيك': 'create your account and their friend request will be waiting',
+    'لينك الدعوة بتاعك:': 'Your invite link:',
+    'انسخ': 'Copy',
+    'اتنسخ': 'Copied',
+    'أي حد يدخل من اللينك ده ويعمل حساب، بيبعتلك طلب صداقة لوحده.': 'Anyone who signs up through this link sends you a friend request automatically.',
+    'اللي دخلوا من لينكك:': 'People who joined through your link:',
+    'مفيش حد دخل من لينكك لسه': 'Nobody has joined through your link yet',
+    'صاحب بالفعل': 'friend already',
+    'طلب صداقة مبعوت': 'friend request pending',
+    'لسه مش صاحب': 'not a friend yet',
+    'مش عارف أجيب القايمة': 'Could not load the list',
+
     /* ---- friend requests ---- */
     'ده اسمك انت': 'That is your own name',
     'انتوا أصحاب بالفعل': 'You are already friends',

@@ -60,3 +60,17 @@ body.tg-resizing, body.tg-resizing *{user-select:none !important}
 .im-win .xo-cell:hover{background:#eef4ff}
 .im-win .xo-cell.x{color:#0a34be}
 .im-win .xo-cell.o{color:#b12b1c}
+
+/* ---------- invite links ---------- */
+.invite-note{
+  margin:6px auto 4px; width:166px; padding:4px 6px;
+  background:#fffbe0; border:1px solid #d8d2b0; color:#4a4222;
+  font:11px/1.5 Tahoma,Arial; text-align:center;
+}
+.dlg-sep{border:0; border-top:1px solid #c8c4b8; margin:10px 0 8px}
+.dlg-dim{color:#555}
+.inv-row{display:flex; gap:4px; align-items:center}
+.inv-row input{flex:1 1 auto; min-width:0; font:11px Tahoma; padding:2px 4px; border:1px solid #7f7f7f; background:#fff}
+.inv-item{margin:2px 0; font:11px Tahoma}
+.inv-item small{color:#666}
+.inv-tag{margin-inline-start:6px; color:#0a34ba}
