@@ -1139,7 +1139,7 @@
   function openCallWin(title, kind, withVideo){
     const el = mk('section', 'win call-win ' + (withVideo ? 'call-video' : 'call-audio'));
     el.innerHTML = `
-      <header class="titlebar">
+      <header class="titlebar" data-drag="1">
         <span class="tb-left"><span class="logo-badge">T</span><span class="tb-title">${esc(title)}</span></span>
         <span class="tb-btns"><button class="tb-x" data-call-x="1" title="${esc(ct('إغلاق'))}">✕</button></span>
       </header>

@@ -88,6 +88,6 @@ body.tg-resizing, body.tg-resizing *{user-select:none !important}
 .call-local.off{opacity:0}
 .call-face{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none;opacity:.9}
 .call-audio .call-remote,.call-audio .call-local{display:none}
-.call-status{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:11px Tahoma,"Segoe UI",Arial;color:#eee;text-shadow:0 1px 2px #000}
+.call-status{position:absolute;left:0;right:0;bottom:0;padding:2px 0;background:rgba(0,0,0,.45);text-align:center;font:11px Tahoma,"Segoe UI",Arial;color:#eee;text-shadow:0 1px 2px #000}
 .call-foot{display:flex;gap:6px;justify-content:center;padding:7px;background:#e8e9e2;border-top:1px solid #c9cbc2}
 .call-foot .btn.on{background:#ffd591;border-color:#c79a4e}
